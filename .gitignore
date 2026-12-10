@@ -1,0 +1,10 @@
+/config.yaml
+/.venv/
+__pycache__/
+*.pyc
+/Audio2Face-3D-SDK/
+/models/
+/monti-ace-audio/
+/temp_ask_*
+/temp_answer_*
+/.env

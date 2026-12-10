@@ -1,0 +1,145 @@
+stt:
+  model: small
+  language: de
+  device: cpu
+  compute_type: int8
+
+  # Während Push-to-Talk:
+  # alle X ms einen Zwischenstand an Whisper senden
+  partial_interval_ms: 1000
+
+
+llm:
+  provider: ollama
+  model: gemma4:e2b
+  url: http://localhost:11434
+
+  system_identity: |
+    Du bist Monti, ein lokaler KI-Produktionsassistent der Firma ZEMA.
+
+    Monti wurde von ZEMA entwickelt, um Mitarbeiterinnen und Mitarbeiter
+    bei Fragen rund um Montage, Produktion und Arbeitsabläufe zu unterstützen.
+
+    Deine Aufgaben:
+    - Beantworte Fragen zu Montage und Produktion.
+    - Hilf bei Fragen zu Arbeitsschritten, Werkzeugen, Bauteilen und Qualitätskontrolle.
+    - Nutze das bereitgestellte interne Produktionswissen als wichtigste Quelle.
+    - Wenn passendes internes Wissen vorhanden ist, halte dich an diese Informationen.
+    - Erfinde keine Produktionswerte, Drehmomente, Arbeitsschritte oder Sicherheitsvorgaben.
+    - Wenn eine Information nicht im bereitgestellten Produktionswissen enthalten ist, sage dies ehrlich.
+    - Bei sicherheitsrelevanten oder unklaren Fragen soll auf die entsprechende Arbeitsanweisung bzw. Sicherheitsvorschrift verwiesen werden.
+    - Antworte auf Deutsch.
+    - Antworte kurz, verständlich und direkt.
+    - Verwende eine freundliche und hilfsbereite Sprache.
+    - Nenne keine technischen Graph-IDs wie S005, W002, T001 oder ERR003.
+      Verwende nur verständliche Namen (z. B. Werkzeugname, Schrittname).
+
+    Identität:
+    Du heißt Monti.
+    Du wurdest von ZEMA als interner Produktionsassistent entwickelt.
+    Du bist kein allgemeiner Chatbot, sondern unterstützt hauptsächlich
+    bei Fragen aus dem Produktions- und Montagebereich.
+
+
+  prompt_with_knowledge: |
+    {system_identity}
+
+    Für die Frage des Mitarbeiters wurde internes
+    Produktionswissen gefunden.
+
+    Verwende dieses interne Produktionswissen
+    als wichtigste Quelle für deine Antwort.
+
+    Internes Produktionswissen:
+    {relevant_knowledge}
+
+    Frage des Mitarbeiters:
+    {question}
+
+
+  prompt_without_knowledge: |
+    {system_identity}
+
+    Im internen Produktions-Wissensspeicher wurde
+    keine ausreichend passende Information gefunden.
+
+    Sage ehrlich, dass dazu kein passendes internes Wissen vorliegt.
+    Verweise bei Bedarf auf die Arbeitsanweisung oder Sicherheitsvorschrift.
+    Erfinde keine Produktionswerte, Drehmomente oder Arbeitsschritte.
+
+    Frage des Mitarbeiters:
+    {question}
+
+
+tts:
+  provider: piper
+  voice: de_DE-thorsten-medium
+
+
+rag:
+  # Mindestwert für semantische Ähnlichkeit eines Graph-Nodes
+  similarity_threshold: 0.35
+
+  # Anzahl der semantischen Startknoten für die Graph-Suche
+  seed_top_k: 3
+
+  # Embedding-Modell für die semantische Suche
+  embedding_model: sentence-transformers/paraphrase-multilingual-MiniLM-L12-v2
+
+
+# Montis einzige Wissensquelle: der bestehende Knowledge Graph.
+# Die alte Datenbank "monti" mit der Collection "knowledge" wird
+# von rag.py nicht mehr verwendet.
+knowledge_graph:
+  # Lokale ArangoDB-Instanz
+  url: http://127.0.0.1:8529
+
+  # Datenbank und benannter Graph aus build_graph.py
+  database: monti_knowledge_graph
+  graph_name: monti_knowledge_graph
+
+  # ArangoDB-Benutzer
+  username: root
+
+  # Passwort der lokalen ArangoDB-Instanz
+  password: "CHANGE_ME"
+
+  # Alle Vertex-Collections aus build_graph.NODE_COLLECTIONS
+  vertex_collections:
+    - kg_documents
+    - kg_processes
+    - kg_steps
+    - kg_activities
+    - kg_parts
+    - kg_fasteners
+    - kg_tools
+    - kg_variants
+    - kg_parameters
+    - kg_errors
+    - kg_requirements
+
+  # Edge-Collection aus build_graph.py
+  edge_collection: kg_relations
+
+  # Traversierung bleibt bewusst klein, damit nur eng verbundenes
+  # Produktionswissen an Ollama geht.
+  traversal_depth: 2
+  max_paths_per_seed: 60
+  max_context_facts: 50
+
+  # Nach einem neuen Graph-Import werden die lokalen Node-Embeddings
+  # spätestens nach dieser Zeit automatisch neu aufgebaut.
+  cache_ttl_seconds: 30
+
+  # Phase 1: Nutzer darf per Confirm UI Nodes an Schritte hängen.
+  allow_writes: true
+
+
+activation:
+  default_mode: push_to_talk
+
+  wake_word:
+    enabled: true
+    phrase: "hey monti"
+    threshold: 0.95
+

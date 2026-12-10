@@ -1,0 +1,3758 @@
+<!DOCTYPE html>
+<html lang="de">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Monti · Production Buddy</title>
+
+    <link
+        rel="preconnect"
+        href="https://fonts.googleapis.com"
+    >
+
+    <link
+        rel="preconnect"
+        href="https://fonts.gstatic.com"
+        crossorigin
+    >
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;600;700&family=Stack+Sans+Notch:wght@500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <style>
+
+        :root {
+            --bg-deep: #061820;
+            --bg-mid: #0a2840;
+            --bg-soft: #0d3d5c;
+            --accent: #3ea7e0;
+            --accent-soft: #5bc5f2;
+            --text: #eef8fc;
+            --text-muted: #9bc4d4;
+            --line: rgba(238, 248, 252, 0.12);
+            --orb-size: min(260px, 62vw);
+        }
+
+        * {
+            box-sizing: border-box;
+        }
+
+        html,
+        body {
+            margin: 0;
+            min-height: 100%;
+        }
+
+        body {
+            min-height: 100vh;
+            color: var(--text);
+            font-family: "Manrope", sans-serif;
+            background: #061820;
+            overflow-x: hidden;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            inset: -40%;
+            z-index: -1;
+            background:
+                radial-gradient(
+                    circle at 20% 25%,
+                    rgba(91, 197, 242, 0.55) 0%,
+                    transparent 42%
+                ),
+                radial-gradient(
+                    circle at 80% 20%,
+                    rgba(62, 167, 224, 0.5) 0%,
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 70% 75%,
+                    rgba(30, 111, 160, 0.55) 0%,
+                    transparent 48%
+                ),
+                radial-gradient(
+                    circle at 25% 80%,
+                    rgba(141, 214, 245, 0.28) 0%,
+                    transparent 40%
+                ),
+                linear-gradient(
+                    160deg,
+                    #0a2840,
+                    #0d3d5c 50%,
+                    #061820
+                );
+            background-size: 140% 140%;
+            animation: bgDrift 22s ease-in-out infinite alternate;
+            will-change: transform, background-position;
+            transition: filter 0.55s ease, opacity 0.55s ease;
+        }
+
+        body::after {
+            content: "";
+            position: fixed;
+            inset: 0;
+            z-index: -1;
+            pointer-events: none;
+            background: rgba(4, 16, 24, 0);
+            transition: background 0.55s ease;
+        }
+
+        body.is-thinking::before {
+            filter: brightness(0.45) saturate(0.85);
+        }
+
+        body.is-thinking::after {
+            background: rgba(4, 16, 24, 0.55);
+        }
+
+        body.is-error::before {
+            background:
+                radial-gradient(
+                    circle at 20% 25%,
+                    rgba(239, 68, 68, 0.55) 0%,
+                    transparent 42%
+                ),
+                radial-gradient(
+                    circle at 80% 20%,
+                    rgba(185, 28, 28, 0.5) 0%,
+                    transparent 45%
+                ),
+                radial-gradient(
+                    circle at 70% 75%,
+                    rgba(127, 29, 29, 0.55) 0%,
+                    transparent 48%
+                ),
+                radial-gradient(
+                    circle at 25% 80%,
+                    rgba(248, 113, 113, 0.28) 0%,
+                    transparent 40%
+                ),
+                linear-gradient(
+                    160deg,
+                    #2a0a0a,
+                    #7f1d1d 50%,
+                    #1a0505
+                );
+
+            filter: none;
+
+            animation:
+                bgDrift
+                22s
+                ease-in-out
+                infinite alternate;
+        }
+
+        body.is-error::after {
+            background: rgba(40, 5, 5, 0.35);
+        }
+
+        body.is-listening-focus::before {
+            filter: brightness(0.72) saturate(0.95);
+        }
+
+        body.is-listening-focus::after {
+            background: rgba(4, 16, 24, 0.28);
+        }
+
+        .brand,
+        .orb {
+            position: relative;
+            z-index: 2;
+        }
+
+        body.is-listening-focus .brand h1 {
+            text-shadow:
+                0 0 24px rgba(91, 197, 242, 0.35);
+        }
+
+        body.is-listening-focus .status {
+            opacity: 1;
+            color: #ffffff;
+            text-shadow:
+                0 0 10px rgba(255, 255, 255, 0.85),
+                0 0 22px rgba(91, 197, 242, 0.7),
+                0 0 40px rgba(62, 167, 224, 0.45);
+        }
+
+        body.is-listening-focus .orb {
+            box-shadow:
+                0 0 0 1px rgba(184, 232, 250, 0.55),
+                0 0 28px rgba(91, 197, 242, 0.55),
+                0 0 60px rgba(62, 167, 224, 0.4),
+                0 0 90px rgba(30, 111, 160, 0.28),
+                0 18px 50px rgba(0, 0, 0, 0.35);
+
+            animation:
+                orbGlow
+                2.2s
+                ease-in-out
+                infinite;
+        }
+
+        body.is-listening-focus .history-wrap {
+            opacity: 0.55;
+        }
+
+        .page {
+            width: min(1400px, 100%);
+            min-height: 100vh;
+            margin: 0 auto;
+            padding: 1.5rem;
+
+            display: grid;
+
+            grid-template-rows:
+                auto
+                1fr;
+
+            gap: 1.25rem;
+
+            align-content: center;
+        }
+
+        .brand {
+            text-align: center;
+
+            animation:
+                fadeRise
+                0.8s
+                ease
+                both;
+        }
+
+        .brand h1 {
+            margin: 0;
+
+            font-family:
+                "Stack Sans Notch",
+                sans-serif;
+
+            font-weight: 700;
+
+            font-size:
+                clamp(
+                    2.6rem,
+                    7vw,
+                    3.8rem
+                );
+
+            letter-spacing: -0.03em;
+            line-height: 1;
+        }
+
+        /* 3 gleiche Seiten: links Verlauf, Mitte Kreis, rechts leer
+           (damit der Kreis wirklich in der Mitte bleibt) */
+        .workspace {
+            display: grid;
+
+            grid-template-columns:
+                1fr
+                auto
+                1fr;
+
+            gap:
+                1.5rem 2rem;
+
+            align-items: center;
+
+            width: 100%;
+
+            min-height:
+                min(
+                    78vh,
+                    760px
+                );
+
+            margin: auto 0;
+
+            animation:
+                fadeRise
+                0.9s
+                0.08s
+                ease
+                both;
+        }
+
+        .history-wrap {
+            grid-column: 1;
+
+            min-width: 0;
+
+            width: 100%;
+
+            max-width: none;
+
+            justify-self: stretch;
+
+            align-self: stretch;
+
+            display: flex;
+
+            flex-direction: column;
+
+            transition:
+                opacity 0.45s ease;
+
+            animation:
+                fadeRise
+                1s
+                0.14s
+                ease
+                both;
+        }
+
+        .stage {
+            grid-column: 2;
+
+            display: grid;
+
+            gap: 1rem;
+
+            justify-items: center;
+
+            text-align: center;
+
+            justify-self: center;
+        }
+
+        /* Neon-Panel + Button als ein Stuck (gleiten zusammen) */
+        .neon-wrap {
+            position: fixed;
+
+            top: 0;
+
+            right: 0;
+
+            z-index: 35;
+
+            box-sizing: border-box;
+
+            width: min(560px, 92vw);
+
+            height: 100vh;
+
+            padding: 1.25rem 1.1rem 1.4rem;
+
+            display: flex;
+
+            flex-direction: column;
+
+            gap: 0.75rem;
+
+            background: rgba(4, 16, 26, 0.94);
+
+            border-left: 1px solid rgba(120, 190, 220, 0.35);
+
+            overflow: visible;
+
+            /* zu: Panel rechts draussen, Button bleibt am Rand sichtbar */
+            transform: translateX(100%);
+
+            transition: transform 0.35s ease;
+        }
+
+        body.neon-open .neon-wrap {
+            transform: translateX(0);
+        }
+
+        /* Button sitzt links am Panel und fahrt mit */
+        .neon-toggle {
+            position: absolute;
+
+            top: 50%;
+
+            left: -44px;
+
+            z-index: 40;
+
+            transform: translateY(-50%);
+
+            width: 44px;
+
+            min-height: 140px;
+
+            padding: 0.75rem 0.2rem;
+
+            border: 1px solid rgba(120, 190, 220, 0.4);
+
+            border-right: none;
+
+            border-radius: 10px 0 0 10px;
+
+            background: rgba(8, 32, 48, 0.96);
+
+            color: #d7ecf7;
+
+            cursor: pointer;
+
+            writing-mode: vertical-rl;
+
+            text-orientation: mixed;
+
+            letter-spacing: 0.08em;
+
+            font-size: 0.9rem;
+
+            font-weight: 600;
+
+            transition: background 0.2s ease;
+        }
+
+        .neon-toggle:hover {
+            background: rgba(14, 56, 78, 0.98);
+        }
+
+        .neon-title {
+            margin: 0;
+
+            color: #d7ecf7;
+
+            font-size: 1rem;
+
+            font-weight: 600;
+
+            letter-spacing: 0.04em;
+
+            text-transform: uppercase;
+        }
+
+        .neon-frame {
+            position: relative;
+
+            width: 100%;
+
+            flex: 0 0 auto;
+
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            overflow: hidden;
+
+            border: 1px solid rgba(120, 190, 220, 0.35);
+
+            background: rgba(4, 18, 28, 0.72);
+        }
+
+        .neon-frame img {
+            display: block;
+
+            width: auto;
+
+            height: auto;
+
+            max-width: 100%;
+
+            max-height: 42vh;
+
+            object-fit: contain;
+
+            background: #04121c;
+        }
+
+        .neon-status {
+            margin: 0;
+
+            color: rgba(200, 220, 230, 0.85);
+
+            font-size: 0.82rem;
+        }
+
+        .status {
+            margin: 0;
+
+            min-height: 1.5em;
+
+            color: #ffffff;
+
+            font-size: 0.95rem;
+
+            font-weight: 500;
+
+            letter-spacing: 0.02em;
+
+            text-align: center;
+
+            position: relative;
+
+            z-index: 2;
+
+            transition:
+                opacity 0.45s ease,
+                text-shadow 0.45s ease;
+        }
+
+        .orb {
+            position: relative;
+
+            width: var(--orb-size);
+            height: var(--orb-size);
+
+            border-radius: 50%;
+
+            border: none;
+
+            padding: 0;
+
+            cursor: pointer;
+
+            touch-action: none;
+
+            user-select: none;
+
+            -webkit-user-select: none;
+
+            background:
+                radial-gradient(
+                    circle at 35% 30%,
+                    #b8e8fa 0%,
+                    #5bc5f2 32%,
+                    #3ea7e0 68%,
+                    #1e6fa0 100%
+                );
+
+            box-shadow:
+                0 0 0 1px
+                rgba(
+                    91,
+                    197,
+                    242,
+                    0.3
+                ),
+
+                0 18px 50px
+                rgba(
+                    0,
+                    0,
+                    0,
+                    0.35
+                );
+
+            transition:
+                transform 0.2s ease,
+                box-shadow 0.45s ease;
+        }
+
+        .orb:hover {
+            transform: scale(1.03);
+        }
+
+        .orb:active,
+        .orb.is-listening {
+            transform: scale(0.98);
+        }
+
+        .browser-avatar-stage {
+            gap: 0.7rem;
+        }
+
+        .browser-avatar-mode .page {
+            width: 100%;
+        }
+
+        @media (min-width: 801px) {
+            .browser-avatar-mode .workspace {
+                grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+                column-gap: clamp(1rem, 2.5vw, 2.5rem);
+            }
+
+            .browser-avatar-mode .history-wrap {
+                max-width: 480px;
+                justify-self: start;
+                align-self: center;
+            }
+        }
+
+        .browser-avatar-view {
+            order: -2;
+            width: min(900px, 68vw, 88vh, calc(100vw - clamp(580px, 64vw, 680px)));
+            aspect-ratio: 1;
+        }
+
+        .browser-avatar-view canvas {
+            display: block;
+            width: 100%;
+            height: 100%;
+        }
+
+        .orb.browser-talk {
+            width: auto;
+            height: auto;
+            min-height: 48px;
+            padding: 0.7rem 1.5rem;
+            border: 1px solid #fff;
+            border-radius: 12px;
+            background: #fff;
+            color: #000;
+            font: inherit;
+            font-weight: 600;
+        }
+
+        .orb.browser-talk.is-listening { background: #eaf5fb; }
+        .orb.browser-talk .orb-core { display: none; }
+
+        .browser-avatar-stage .status {
+            order: -3;
+            min-height: 2.5em;
+            max-width: min(430px, 78vw);
+        }
+
+        .speech-controls {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            align-items: center;
+            gap: 0.9rem;
+            max-width: min(94vw, 100%);
+        }
+
+        .browser-avatar-stage .speech-controls { order: -1; }
+
+        .browser-avatar-stage .speech-controls:has(.wake-toggle:not([hidden])) {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr);
+            gap: 0.35rem;
+        }
+
+        .wake-toggle:not([hidden]) {
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 0.55rem;
+            min-height: 48px;
+            padding: 0.4rem 0.85rem;
+            color: inherit;
+            background: transparent;
+            border: 0;
+            border-radius: 8px;
+            font: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .wake-track {
+            flex: 0 0 auto;
+            width: 2rem;
+            height: 1.15rem;
+            padding: 0.15rem;
+            border-radius: 1rem;
+            background: #446176;
+        }
+
+        .wake-track::before {
+            content: "";
+            display: block;
+            width: 0.85rem;
+            height: 0.85rem;
+            border-radius: 50%;
+            background: #fff;
+            transition: transform 150ms ease;
+        }
+
+        .wake-toggle[aria-checked="true"] .wake-track { background: #117564; }
+        .wake-toggle[aria-checked="true"] .wake-track::before { transform: translateX(0.85rem); }
+
+        .workspace:has(#wakeToggle[aria-checked="true"]) :is(#typedQuestion, #avatar) {
+            display: none;
+        }
+
+        .monti-portrait {
+            position: relative;
+            width: min(360px, 80vw);
+            max-width: 100%;
+            aspect-ratio: 1;
+            border-radius: 50%;
+            overflow: hidden;
+            background: #101820;
+        }
+
+        .monti-stream {
+            position: absolute;
+            top: 0;
+            left: 50%;
+            width: calc(100% * 16 / 9);
+            height: 100%;
+            transform: translateX(-50%);
+            border: 0;
+        }
+
+        .monti-reconnect {
+            width: auto;
+            height: auto;
+            padding: 12px 20px;
+            border-radius: 12px;
+            background: #172630;
+            color: #fff;
+            border: 1px solid rgba(255, 255, 255, 0.3);
+        }
+
+        .orb:focus-visible {
+            outline: 3px solid #b8e8fa;
+            outline-offset: 4px;
+        }
+
+        .orb-core {
+            position: absolute;
+
+            inset: 18%;
+
+            border-radius: 50%;
+
+            display: grid;
+
+            place-items: center;
+
+            background:
+                radial-gradient(
+                    circle at 50% 40%,
+                    rgba(
+                        255,
+                        255,
+                        255,
+                        0.16
+                    ),
+                    transparent 65%
+                );
+
+            overflow: hidden;
+        }
+
+        .wave {
+            display: flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            gap: 7px;
+
+            height: 54%;
+        }
+
+        .wave span {
+            width: 5px;
+
+            height: 16%;
+
+            border-radius: 999px;
+
+            background:
+                rgba(
+                    230,
+                    245,
+                    252,
+                    0.85
+                );
+
+            transform-origin: center;
+
+            animation: none;
+        }
+
+        .wave span:nth-child(1) {
+            height: 16%;
+        }
+
+        .wave span:nth-child(2) {
+            height: 30%;
+        }
+
+        .wave span:nth-child(3) {
+            height: 48%;
+        }
+
+        .wave span:nth-child(4) {
+            height: 30%;
+        }
+
+        .wave span:nth-child(5) {
+            height: 16%;
+        }
+
+        .wave.is-live span {
+            animation: none !important;
+            transition: height 0.06s linear;
+        }
+
+        .orb.is-listening .wave span {
+            background: #ffffff;
+        }
+
+        .orb.is-processing:not(.browser-talk) {
+            animation:
+                orbBreathe
+                1.4s
+                ease-in-out
+                infinite;
+        }
+
+        .orb.is-processing .wave span {
+            animation: none;
+            opacity: 0.7;
+        }
+
+        .orb.is-speaking .wave span {
+            background: #ffffff;
+        }
+
+        .orb.is-error {
+            background:
+                radial-gradient(
+                    circle at 35% 30%,
+                    #d98a7a 0%,
+                    #a85242 45%,
+                    #5c2a22 100%
+                );
+        }
+
+        .typed-question {
+            display: flex;
+            gap: 0.5rem;
+            margin-top: 0.75rem;
+        }
+
+        .typed-question input,
+        .typed-question button {
+            padding: 0.65rem 0.8rem;
+            border: 1px solid rgba(255, 255, 255, 0.4);
+            border-radius: 0.6rem;
+            font: inherit;
+        }
+
+        .typed-question input {
+            flex: 1;
+            min-width: 0;
+            color: white;
+            background: rgba(0, 0, 0, 0.22);
+        }
+
+        .typed-question input::placeholder { color: #d3e6ee; }
+
+        .typed-question button {
+            flex: none;
+            color: #102533;
+            background: white;
+            cursor: pointer;
+        }
+
+        .reply-loading {
+            display: none;
+            align-items: flex-end;
+            gap: 0.3rem;
+            min-height: 1.25rem;
+            padding-bottom: 0.2rem;
+        }
+
+        .is-awaiting-answer .reply-loading { display: flex; }
+
+        .reply-loading span {
+            width: 0.38rem;
+            height: 0.38rem;
+            border-radius: 50%;
+            background: currentColor;
+            animation: bounce-dot 0.9s ease-in-out infinite;
+        }
+
+        .reply-loading span:nth-child(2) { animation-delay: 0.12s; }
+        .reply-loading span:nth-child(3) { animation-delay: 0.24s; }
+
+        @keyframes bounce-dot {
+            0%, 60%, 100% { transform: translateY(0); }
+            30% { transform: translateY(-0.4rem); }
+        }
+
+        @media (prefers-reduced-motion: reduce) {
+            .reply-loading span { animation: none; }
+        }
+
+        .history-title {
+            margin:
+                0 0 0.75rem;
+
+            font-family:
+                "Manrope",
+                sans-serif;
+
+            font-size: 0.95rem;
+
+            font-weight: 700;
+
+            letter-spacing: 0.04em;
+
+            text-transform:
+                uppercase;
+
+            color:
+                var(--text-muted);
+        }
+
+        .history {
+            flex: 1;
+
+            max-height:
+                min(
+                    74vh,
+                    700px
+                );
+
+            min-height:
+                min(
+                    52vh,
+                    480px
+                );
+
+            overflow-y: auto;
+
+            padding-right: 0.55rem;
+
+            display: grid;
+
+            gap: 1rem;
+
+            align-content: start;
+
+            scrollbar-width: thin;
+
+            scrollbar-color:
+                rgba(
+                    62,
+                    167,
+                    224,
+                    0.55
+                )
+                rgba(
+                    238,
+                    248,
+                    252,
+                    0.06
+                );
+        }
+
+        .history::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .history::-webkit-scrollbar-track {
+            background:
+                rgba(
+                    238,
+                    248,
+                    252,
+                    0.06
+                );
+
+            border-radius: 999px;
+        }
+
+        .history::-webkit-scrollbar-thumb {
+            background:
+                linear-gradient(
+                    180deg,
+                    #5bc5f2,
+                    #3ea7e0
+                );
+
+            border-radius: 999px;
+
+            border:
+                2px solid transparent;
+
+            background-clip:
+                padding-box;
+        }
+
+        .history::-webkit-scrollbar-thumb:hover {
+            background:
+                linear-gradient(
+                    180deg,
+                    #8dd6f5,
+                    #2b8fc4
+                );
+
+            background-clip:
+                padding-box;
+        }
+
+        .history:empty::before {
+            content:
+                "Noch keine Gespräche.";
+
+            display: block;
+
+            color:
+                var(--text-muted);
+
+            font-size: 0.95rem;
+
+            line-height: 1.5;
+
+            padding: 1rem 0;
+
+            border-top:
+                1px solid var(--line);
+        }
+
+        .turn {
+            padding-top: 1rem;
+
+            border-top:
+                1px solid var(--line);
+
+            display: grid;
+
+            gap: 0.55rem;
+
+            animation:
+                fadeRise
+                0.45s
+                ease
+                both;
+        }
+
+        .turn .label {
+            font-size: 0.72rem;
+
+            font-weight: 600;
+
+            letter-spacing: 0.06em;
+
+            text-transform:
+                uppercase;
+
+            color:
+                var(--accent-soft);
+        }
+
+        .turn .label.answer {
+            color:
+                var(--text-muted);
+
+            margin-top:
+                0.35rem;
+        }
+
+        .turn .text {
+            margin: 0;
+
+            font-size: 0.98rem;
+
+            line-height: 1.55;
+
+            color:
+                var(--text);
+
+            white-space:
+                pre-wrap;
+        }
+
+        .browser-avatar-mode .history {
+            flex: none;
+            min-height: 0;
+            height: min(62vh, 610px);
+        }
+
+        .browser-avatar-mode .history-title { font-size: 1.25rem; }
+        .browser-avatar-mode .turn .label {
+            font-size: 1.3rem;
+            font-weight: 750;
+        }
+        .browser-avatar-mode .turn .label.answer { color: #fff; }
+        .browser-avatar-mode .turn .text {
+            font-size: 1.4rem;
+            line-height: 1.55;
+            overflow-wrap: anywhere;
+        }
+
+        .draft-card {
+            margin-top: 0.35rem;
+
+            padding: 0.85rem;
+
+            border: 1px solid var(--line);
+
+            border-radius: 14px;
+
+            background:
+                rgba(10, 40, 64, 0.55);
+
+            display: grid;
+
+            gap: 0.65rem;
+        }
+
+        .draft-card label {
+            display: grid;
+
+            gap: 0.25rem;
+
+            font-size: 0.9rem;
+
+            font-weight: 600;
+
+            letter-spacing: 0.01em;
+
+            text-transform: none;
+
+            color: var(--text);
+        }
+
+        .draft-card input,
+        .draft-card textarea {
+            width: 100%;
+
+            border: 1px solid var(--line);
+
+            border-radius: 10px;
+
+            background: rgba(6, 24, 32, 0.8);
+
+            color: var(--text);
+
+            font: inherit;
+
+            padding: 0.55rem 0.7rem;
+
+            resize: vertical;
+        }
+
+        .draft-card input:disabled,
+        .draft-card textarea:disabled {
+            opacity: 0.85;
+        }
+
+        .draft-meta {
+            margin: 0;
+
+            font-size: 0.85rem;
+
+            color: var(--text-muted);
+
+            white-space: pre-wrap;
+        }
+
+        .draft-actions {
+            display: flex;
+
+            flex-wrap: wrap;
+
+            justify-content: center;
+
+            align-items: center;
+
+            gap: 0.85rem;
+
+            margin-top: 0.35rem;
+
+            padding-top: 0.35rem;
+        }
+
+        .draft-actions button {
+            width: 46px;
+            height: 46px;
+
+            border: none;
+
+            border-radius: 50%;
+
+            padding: 0;
+
+            display: inline-flex;
+
+            align-items: center;
+
+            justify-content: center;
+
+            cursor: pointer;
+
+            box-shadow:
+                0 4px 14px rgba(0, 0, 0, 0.22);
+
+            transition:
+                transform 0.15s ease,
+                opacity 0.15s ease;
+        }
+
+        .draft-actions button:hover:not(:disabled) {
+            transform: scale(1.06);
+        }
+
+        .draft-actions button svg {
+            width: 20px;
+            height: 20px;
+
+            fill: none;
+
+            stroke: #ffffff;
+
+            stroke-width: 2.2;
+
+            stroke-linecap: round;
+
+            stroke-linejoin: round;
+        }
+
+        /* Bearbeiten = Monti-Blau */
+        .draft-actions button.btn-edit {
+            background: #3ea7e0;
+        }
+
+        /* Bestätigen = weiches Grün */
+        .draft-actions button.btn-confirm {
+            background: #7cbc8a;
+        }
+
+        /* Abbrechen = weiches Rot */
+        .draft-actions button.btn-cancel {
+            background: #d98989;
+        }
+
+        .draft-actions button:disabled {
+            opacity: 0.5;
+
+            cursor: default;
+
+            transform: none;
+        }
+
+        @keyframes bgDrift {
+
+            0% {
+                transform:
+                    translate3d(
+                        -4%,
+                        -2%,
+                        0
+                    )
+                    scale(1.05);
+
+                background-position:
+                    0% 40%;
+            }
+
+            50% {
+                transform:
+                    translate3d(
+                        3%,
+                        3%,
+                        0
+                    )
+                    scale(1.1);
+
+                background-position:
+                    60% 55%;
+            }
+
+            100% {
+                transform:
+                    translate3d(
+                        5%,
+                        -3%,
+                        0
+                    )
+                    scale(1.08);
+
+                background-position:
+                    100% 30%;
+            }
+        }
+
+        @keyframes fadeRise {
+
+            from {
+                opacity: 0;
+
+                transform:
+                    translateY(12px);
+            }
+
+            to {
+                opacity: 1;
+
+                transform:
+                    translateY(0);
+            }
+        }
+
+        @keyframes orbBreathe {
+
+            0%,
+            100% {
+                transform:
+                    scale(1);
+            }
+
+            50% {
+                transform:
+                    scale(1.04);
+            }
+        }
+
+        @keyframes orbGlow {
+
+            0%,
+            100% {
+                box-shadow:
+                    0 0 0 1px
+                    rgba(
+                        184,
+                        232,
+                        250,
+                        0.45
+                    ),
+
+                    0 0 22px
+                    rgba(
+                        91,
+                        197,
+                        242,
+                        0.4
+                    ),
+
+                    0 0 48px
+                    rgba(
+                        62,
+                        167,
+                        224,
+                        0.28
+                    ),
+
+                    0 0 72px
+                    rgba(
+                        30,
+                        111,
+                        160,
+                        0.18
+                    ),
+
+                    0 18px 50px
+                    rgba(
+                        0,
+                        0,
+                        0,
+                        0.35
+                    );
+            }
+
+            50% {
+                box-shadow:
+                    0 0 0 1px
+                    rgba(
+                        220,
+                        244,
+                        252,
+                        0.7
+                    ),
+
+                    0 0 34px
+                    rgba(
+                        91,
+                        197,
+                        242,
+                        0.7
+                    ),
+
+                    0 0 70px
+                    rgba(
+                        62,
+                        167,
+                        224,
+                        0.5
+                    ),
+
+                    0 0 110px
+                    rgba(
+                        30,
+                        111,
+                        160,
+                        0.32
+                    ),
+
+                    0 18px 50px
+                    rgba(
+                        0,
+                        0,
+                        0,
+                        0.35
+                    );
+            }
+        }
+
+        @media (max-width: 800px) {
+
+            .browser-avatar-view {
+                width: min(720px, 92vw, 82vh);
+            }
+
+            .workspace {
+                grid-template-columns: 1fr;
+
+                gap: 1.75rem;
+
+                min-height: auto;
+            }
+
+            .history-wrap,
+            .stage {
+                grid-column: 1;
+
+                max-width: none;
+
+                justify-self: center;
+
+                width: 100%;
+            }
+
+            .stage {
+                order: -1;
+            }
+
+            .neon-wrap {
+                width: min(100vw, 560px);
+                padding-top: 4.5rem;
+            }
+
+            .history {
+                max-height: 36vh;
+            }
+
+            .browser-avatar-mode .history {
+                height: min(36vh, 340px);
+            }
+        }
+
+    </style>
+
+</head>
+
+
+<body>
+
+    <main class="page">
+
+        <header class="brand">
+            <h1>Monti</h1>
+        </header>
+
+
+        <div class="workspace">
+
+            <section class="history-wrap">
+
+                <h2 class="history-title">
+                    Gespräch
+                </h2>
+
+                <div
+                    class="history"
+                    id="history"
+                ></div>
+
+                <form id="typedQuestion" class="typed-question">
+                    <input id="questionInput" aria-label="Frage an Monti"
+                           placeholder="Frage eingeben" maxlength="1000" required>
+                    <button type="submit">Senden</button>
+                </form>
+
+            </section>
+
+
+            <section class="stage">
+
+                <p
+                    class="status"
+                    id="status"
+                    role="status"
+                >
+                    „Hey Monti“ sagen oder gedrückt halten
+                </p>
+
+
+                <div id="montiPortrait" class="monti-portrait" hidden>
+                    <iframe id="montiStream" class="monti-stream" title="Monti in Unreal"
+                            allow="autoplay; fullscreen"></iframe>
+                </div>
+                <div id="browserAvatarView" class="browser-avatar-view" hidden></div>
+                <div class="speech-controls">
+                <button
+                    type="button"
+                    class="orb"
+                    id="avatar"
+                    aria-label="Monti Push-to-Talk"
+                >
+
+                    <span id="browserTalkLabel" hidden>Zum Sprechen gedrückt halten</span>
+                    <span class="orb-core">
+
+                        <span
+                            class="wave"
+                            aria-hidden="true"
+                        >
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                            <span></span>
+                        </span>
+
+                    </span>
+
+                </button>
+                <button type="button" id="montiStreamReconnect" class="orb monti-reconnect"
+                        aria-controls="montiStream" hidden>Video neu verbinden</button>
+                <button type="button" id="wakeToggle" class="wake-toggle"
+                        role="switch" aria-checked="false" hidden>
+                    <span>Sprachaktivierung</span>
+                    <span class="wake-track" aria-hidden="true"></span>
+                </button>
+                </div>
+
+            </section>
+
+
+        </div>
+
+        <section
+            class="neon-wrap"
+            id="neonPanel"
+            aria-hidden="true"
+        >
+
+            <!-- Button ist Teil vom Panel und gleitet mit -->
+            <button
+                type="button"
+                class="neon-toggle"
+                id="neonToggle"
+                aria-expanded="false"
+                aria-controls="neonPanel"
+            >
+                Neon Sicht
+            </button>
+
+            <h2 class="neon-title">
+                Neon Sicht
+            </h2>
+
+            <div class="neon-frame">
+                <img
+                    id="neonView"
+                    alt="Live-Bild der Neon-Brille"
+                >
+            </div>
+
+            <p
+                class="neon-status"
+                id="neonStatus"
+            >
+                Warte auf Brillenbild…
+            </p>
+
+        </section>
+
+    </main>
+
+
+    <script src="/config.js"></script>
+    <script type="importmap">
+        {"imports":{"three":"/frontend/avatar-preview/vendor/three.module.min.js"}}
+    </script>
+
+
+    <script>
+
+    // =========================================================
+    // DOM
+    // =========================================================
+
+    const avatar =
+        document.getElementById("avatar");
+
+    const status =
+        document.getElementById("status");
+
+    const historyEl =
+        document.getElementById("history");
+
+    const waveEl =
+        document.querySelector(".wave");
+
+    const waveBars =
+        waveEl.querySelectorAll("span");
+
+    const neonView =
+        document.getElementById("neonView");
+
+    const neonStatus =
+        document.getElementById("neonStatus");
+
+    const neonToggle =
+        document.getElementById("neonToggle");
+
+    const neonPanel =
+        document.getElementById("neonPanel");
+
+
+    // =========================================================
+    // CONFIG
+    // =========================================================
+
+    const partialIntervalMs =
+        (
+            window.BUDDY_CONFIG &&
+            window.BUDDY_CONFIG.partialIntervalMs
+        )
+            ? window.BUDDY_CONFIG.partialIntervalMs
+            : 1000;
+
+
+    const IDLE_STATUS = window.BUDDY_CONFIG?.browserAvatar
+        ? ""
+        : window.BUDDY_CONFIG?.pixelStreamUrl
+        ? "Halte Montis Bild gedrückt und sprich"
+        : "Halte den Kreis gedrückt und sprich";
+
+
+    // Direkter MJPEG-Stream vom VLM-Server (~30 FPS).
+    // Ein Stream ist fluessiger als viele einzelne /frame-Requests.
+    const neonStreamUrl =
+        "http://127.0.0.1:5001/stream";
+
+    // Fallback ueber Monti-Proxy (einzelne JPEGs)
+    const neonProxyRefreshMs = 100;
+
+    let neonUsingProxy = false;
+
+
+    // =========================================================
+    // NEON PANEL: ein-/ausklappen (von rechts nach links)
+    // =========================================================
+
+    let neonPanelOpen = false;
+
+    function setNeonPanelOpen(open) {
+
+        neonPanelOpen = open;
+
+        document.body.classList.toggle(
+            "neon-open",
+            open
+        );
+
+        if (neonToggle) {
+            neonToggle.setAttribute(
+                "aria-expanded",
+                open ? "true" : "false"
+            );
+            neonToggle.textContent = open
+                ? "Schliessen"
+                : "Neon Sicht";
+        }
+
+        if (neonPanel) {
+            neonPanel.setAttribute(
+                "aria-hidden",
+                open ? "false" : "true"
+            );
+        }
+    }
+
+    if (neonToggle) {
+        neonToggle.addEventListener(
+            "click",
+            function () {
+                setNeonPanelOpen(!neonPanelOpen);
+            }
+        );
+    }
+
+
+    // =========================================================
+    // NEON LIVE VIEW
+    // =========================================================
+
+    function startNeonProxyFallback() {
+
+        if (neonUsingProxy || !neonView) {
+            return;
+        }
+
+        neonUsingProxy = true;
+
+        let loading = false;
+
+        function refreshNeonView() {
+
+            if (!neonView || loading) {
+                return;
+            }
+
+            loading = true;
+            neonView.src =
+                "/neon/frame?t=" + Date.now();
+        }
+
+        neonView.onload = function () {
+            loading = false;
+
+            if (neonStatus) {
+                neonStatus.textContent =
+                    "Live-Bild (Proxy-Modus)";
+            }
+        };
+
+        neonView.onerror = function () {
+            loading = false;
+
+            if (neonStatus) {
+                neonStatus.textContent =
+                    "Keine Verbindung zum VLM-Server (Port 5001)";
+            }
+        };
+
+        if (neonStatus) {
+            neonStatus.textContent =
+                "Stream fehlgeschlagen – versuche Proxy…";
+        }
+
+        refreshNeonView();
+        setInterval(
+            refreshNeonView,
+            neonProxyRefreshMs
+        );
+    }
+
+
+    if (neonView) {
+
+        neonView.onload = function () {
+
+            if (neonUsingProxy) {
+                return;
+            }
+
+            if (neonStatus) {
+                neonStatus.textContent =
+                    "Live-Bild der Neon-Brille (~30 FPS)";
+            }
+        };
+
+        neonView.onerror = function () {
+
+            if (neonUsingProxy) {
+                return;
+            }
+
+            // Falls /stream nicht geht: einzelne Frames ueber Monti
+            startNeonProxyFallback();
+        };
+
+        // MJPEG: Browser aktualisiert das <img> von allein
+        neonView.src = neonStreamUrl;
+    }
+
+
+    // =========================================================
+    // RECORDING STATE
+    // =========================================================
+
+    let mediaRecorder = null;
+
+    let isRecording = false;
+
+    let recordingStartPending = false;
+
+    let recordingGeneration = 0;
+
+    let pressActive = false;
+
+
+    // =========================================================
+    // CURRENT ANSWER
+    // =========================================================
+
+    const montiStream = document.getElementById("montiStream");
+    const configuredStreamUrl = window.BUDDY_CONFIG?.pixelStreamUrl;
+    const streamUrl = configuredStreamUrl ? new URL(configuredStreamUrl, location.href) : null;
+    const streamOrigin = streamUrl?.origin ?? null;
+    const browserAvatar = window.BUDDY_CONFIG?.browserAvatar;
+    const browserAvatarView = document.getElementById("browserAvatarView");
+    let resetAvatar;
+    if (browserAvatar) {
+        document.body.classList.add("browser-avatar-mode");
+        avatar.closest(".stage").classList.add("browser-avatar-stage");
+        avatar.classList.add("browser-talk");
+        document.getElementById("browserTalkLabel").hidden = false;
+        browserAvatarView.hidden = false;
+    }
+    const avatarReady = browserAvatar
+        ? import("/frontend/avatar-preview/browser-avatar.js?v=5")
+            .then(({ loadAvatar }) => loadAvatar(browserAvatarView, () =>
+                pressActive || recordingStartPending ||
+                avatar.matches(".is-listening, .is-processing, .is-speaking")
+            ))
+            .catch(error => {
+                browserAvatarView.hidden = true;
+                console.error("Could not load Monti's browser avatar", error);
+            })
+        : null;
+    let unrealSpeech = null;
+    let portraitPressActive = false;
+
+    function releasePortraitPress() {
+        if (!portraitPressActive) return;
+        portraitPressActive = false;
+        pressActive = false;
+        stopRecording();
+    }
+
+    if (streamUrl) {
+        streamUrl.searchParams.set("HideUI", "true");
+        streamUrl.searchParams.set("MontiPortrait", "true");
+        montiStream.src = streamUrl.href;
+        document.getElementById("montiPortrait").hidden = false;
+        const reconnectButton = document.getElementById("montiStreamReconnect");
+        reconnectButton.hidden = false;
+        reconnectButton.addEventListener("click", () => {
+            releasePortraitPress();
+            if (unrealSpeech) {
+                finishUnrealSpeech("idle", IDLE_STATUS);
+            }
+            montiStream.src = streamUrl.href;
+        });
+        avatar.hidden = true;
+    }
+
+    function sendUnrealSpeech(action, id) {
+        montiStream.contentWindow.postMessage({ type: "monti-speech", action, id }, streamOrigin);
+    }
+
+    function clearUnrealSpeech() {
+        clearTimeout(unrealSpeech?.timer);
+        unrealSpeech = null;
+    }
+
+    function finishUnrealSpeech(state, message) {
+        clearUnrealSpeech();
+        setBuddyState(state);
+        status.textContent = message;
+    }
+
+    function armUnrealSpeechTimeout(id, delay) {
+        return setTimeout(() => {
+            if (unrealSpeech?.id !== id) return;
+            sendUnrealSpeech("stop", id);
+            const message = unrealSpeech.started
+                ? "Unreal hat das Ende der Sprachausgabe nicht gemeldet."
+                : unrealSpeech.sent
+                    ? "Der Player hat die Anfrage weitergegeben. Unreal hat den Sprachstart nicht gemeldet."
+                    : "Der Pixel-Streaming-Player hat die Sprachanfrage nicht bestätigt.";
+            finishUnrealSpeech("error", message);
+        }, delay);
+    }
+
+    window.addEventListener("message", (event) => {
+        if (event.origin !== streamOrigin || event.source !== montiStream.contentWindow) return;
+        const message = event.data;
+        if (message?.type === "monti-portrait-press") {
+            if (message.active === true && !pressActive && !activeWakeCapture) {
+                portraitPressActive = true;
+                pressActive = true;
+                startRecording();
+            } else if (message.active === false) {
+                releasePortraitPress();
+            }
+            return;
+        }
+        if (!unrealSpeech || message?.type !== "monti-speech-status" || message.id !== unrealSpeech.id) return;
+
+        if (message.state === "sent") {
+            unrealSpeech.sent = true;
+            status.textContent = "Warte auf die Sprachausgabe in Unreal...";
+        } else if (message.state === "started") {
+            unrealSpeech.started = true;
+            clearTimeout(unrealSpeech.timer);
+            unrealSpeech.timer = armUnrealSpeechTimeout(message.id, 180000);
+            setBuddyState("speaking");
+            status.textContent = "Monti antwortet...";
+        } else if (message.state === "ended") {
+            finishUnrealSpeech("idle", IDLE_STATUS);
+        } else if (message.state === "error") {
+            finishUnrealSpeech("error", "Unreal konnte die Antwort nicht abspielen.");
+        } else if (message.state === "disconnected") {
+            finishUnrealSpeech("error", "Die Verbindung zum Pixel-Streaming-Player ist nicht bereit.");
+        }
+    });
+
+    let currentAudio = null;
+
+    let currentAudioUrl = null;
+
+    let currentRequest = null;
+
+
+    // =========================================================
+    // PARTIAL STT
+    // =========================================================
+
+    let partialBusy = false;
+
+    let partialRequest = null;
+
+
+    // =========================================================
+    // AUDIO VISUALIZATION
+    // =========================================================
+
+    let audioCtx = null;
+
+    let analyser = null;
+
+    let vizSource = null;
+
+    let vizRaf = null;
+
+    let vizActive = false;
+
+
+    // =========================================================
+    // AUDIO CONTEXT
+    // =========================================================
+
+    function ensureAudioContext() {
+
+        if (!audioCtx) {
+
+            audioCtx =
+                new (
+                    window.AudioContext ||
+                    window.webkitAudioContext
+                )();
+
+            analyser =
+                audioCtx.createAnalyser();
+
+            analyser.fftSize = 128;
+
+            analyser.smoothingTimeConstant = 0.55;
+        }
+
+
+        if (
+            audioCtx.state === "suspended"
+        ) {
+
+            audioCtx.resume();
+        }
+    }
+
+
+    // =========================================================
+    // DISCONNECT VISUALIZATION
+    // =========================================================
+
+    function disconnectVizSource() {
+
+        if (vizSource) {
+
+            try {
+                vizSource.disconnect();
+            } catch (error) {
+                // ignore
+            }
+
+            vizSource = null;
+        }
+
+
+        if (analyser) {
+
+            try {
+                analyser.disconnect();
+            } catch (error) {
+                // ignore
+            }
+        }
+    }
+
+
+    // =========================================================
+    // LIVE WAVE
+    // =========================================================
+
+    function startWaveLoop() {
+
+        vizActive = true;
+
+        waveEl.classList.add("is-live");
+
+
+        const freqData =
+            new Uint8Array(
+                analyser.frequencyBinCount
+            );
+
+
+        const timeData =
+            new Uint8Array(
+                analyser.fftSize
+            );
+
+
+        const binsFromCenter = [
+            9,
+            5,
+            3,
+            6,
+            10
+        ];
+
+
+        function tick() {
+
+            if (!vizActive) {
+                return;
+            }
+
+
+            analyser.getByteFrequencyData(
+                freqData
+            );
+
+
+            analyser.getByteTimeDomainData(
+                timeData
+            );
+
+
+            let energy = 0;
+
+
+            for (
+                let i = 0;
+                i < timeData.length;
+                i++
+            ) {
+
+                const sample =
+                    (timeData[i] - 128) / 128;
+
+                energy +=
+                    sample * sample;
+            }
+
+
+            const rms =
+                Math.sqrt(
+                    energy /
+                    timeData.length
+                );
+
+
+            const barCount =
+                waveBars.length;
+
+            const mid =
+                (barCount - 1) / 2;
+
+
+            for (
+                let i = 0;
+                i < barCount;
+                i++
+            ) {
+
+                const dist =
+                    Math.abs(i - mid);
+
+
+                const bin =
+                    Math.min(
+                        freqData.length - 1,
+                        binsFromCenter[i]
+                    );
+
+
+                const freqLevel =
+                    freqData[bin] / 255;
+
+
+                let level =
+                    freqLevel * 0.7 +
+                    rms * 0.55;
+
+
+                level =
+                    Math.min(
+                        1,
+                        Math.max(
+                            0,
+                            level
+                        )
+                    );
+
+
+                const centerSoft =
+                    1 - dist * 0.07;
+
+
+                const height =
+                    18 +
+                    level *
+                    60 *
+                    centerSoft;
+
+
+                waveBars[i].style.height =
+                    height + "%";
+            }
+
+
+            vizRaf =
+                requestAnimationFrame(
+                    tick
+                );
+        }
+
+
+        if (vizRaf) {
+
+            cancelAnimationFrame(
+                vizRaf
+            );
+        }
+
+
+        vizRaf =
+            requestAnimationFrame(
+                tick
+            );
+    }
+
+
+    // =========================================================
+    // STOP WAVE
+    // =========================================================
+
+    function stopWaveViz() {
+
+        vizActive = false;
+
+
+        if (vizRaf) {
+
+            cancelAnimationFrame(
+                vizRaf
+            );
+
+            vizRaf = null;
+        }
+
+
+        disconnectVizSource();
+
+
+        waveEl.classList.remove(
+            "is-live"
+        );
+
+
+        waveBars.forEach(
+            function (bar) {
+
+                bar.style.height = "";
+            }
+        );
+    }
+
+
+    // =========================================================
+    // MICROPHONE VISUALIZATION
+    // =========================================================
+
+    function startMicViz(stream) {
+
+        ensureAudioContext();
+
+        disconnectVizSource();
+
+
+        vizSource =
+            audioCtx.createMediaStreamSource(
+                stream
+            );
+
+
+        vizSource.connect(
+            analyser
+        );
+
+
+        startWaveLoop();
+    }
+
+
+    // =========================================================
+    // PLAYBACK VISUALIZATION
+    // =========================================================
+
+    function startPlaybackViz(audioElement) {
+
+        ensureAudioContext();
+
+        disconnectVizSource();
+
+
+        vizSource =
+            audioCtx.createMediaElementSource(
+                audioElement
+            );
+
+
+        vizSource.connect(
+            analyser
+        );
+
+
+        analyser.connect(
+            audioCtx.destination
+        );
+
+
+        startWaveLoop();
+    }
+
+
+    // =========================================================
+    // MONTI STATE
+    // =========================================================
+
+    function setBuddyState(state) {
+
+        avatar.classList.remove(
+            "is-listening",
+            "is-processing",
+            "is-speaking",
+            "is-error"
+        );
+
+
+        document.body.classList.toggle(
+            "is-thinking",
+            state === "processing"
+        );
+
+
+        document.body.classList.toggle(
+            "is-error",
+            state === "error"
+        );
+
+
+        document.body.classList.toggle(
+            "is-listening-focus",
+            state === "listening"
+        );
+
+
+        if (state === "listening") {
+
+            avatar.classList.add(
+                "is-listening"
+            );
+
+        } else if (state === "processing") {
+
+            avatar.classList.add(
+                "is-processing"
+            );
+
+        } else if (state === "speaking") {
+
+            avatar.classList.add(
+                "is-speaking"
+            );
+
+        } else if (state === "error") {
+
+            avatar.classList.add(
+                "is-error"
+            );
+        }
+    }
+
+
+    // =========================================================
+    // HISTORY
+    // =========================================================
+
+    function addHistoryEntry(
+        question,
+        answer
+    ) {
+
+        const turn =
+            document.createElement(
+                "article"
+            );
+
+
+        turn.className = "turn";
+
+
+        const qLabel =
+            document.createElement(
+                "div"
+            );
+
+        qLabel.className = "label";
+
+        qLabel.textContent = "Frage";
+
+
+        const qText =
+            document.createElement(
+                "p"
+            );
+
+        qText.className = "text";
+
+        qText.textContent =
+            question || "—";
+
+
+        const aLabel =
+            document.createElement(
+                "div"
+            );
+
+        aLabel.className =
+            "label answer";
+
+        aLabel.textContent =
+            "Monti";
+
+
+        const aText =
+            document.createElement(
+                "p"
+            );
+
+        aText.className = "text";
+
+        aText.classList.add("answer-text");
+        aText.textContent =
+            answer ?? "—";
+
+
+        const loading = document.createElement("div");
+        loading.className = "reply-loading";
+        loading.setAttribute("role", "status");
+        loading.setAttribute("aria-label", "Monti denkt nach");
+        for (let i = 0; i < 3; i++) loading.append(document.createElement("span"));
+
+        turn.append(
+            qLabel,
+            qText,
+            aLabel,
+            loading,
+            aText
+        );
+
+
+        historyEl.prepend(
+            turn
+        );
+
+        return turn;
+    }
+
+
+    function addDraftHistoryEntry(
+        question,
+        draft,
+        answer = draft.preview_text || "",
+        existingTurn
+    ) {
+
+        const turn = existingTurn ?? addHistoryEntry(question, answer);
+        if (existingTurn) turn.querySelector(".answer-text").textContent = answer;
+
+        const card =
+            document.createElement(
+                "div"
+            );
+
+        card.className = "draft-card";
+
+        const meta =
+            document.createElement(
+                "p"
+            );
+
+        meta.className = "draft-meta";
+
+        const isUpdate =
+            draft.operation ===
+            "update_node";
+
+        const editableNode =
+            isUpdate
+                ? draft.update_node
+                : draft.add_node;
+
+        if (isUpdate) {
+
+            let affectedText = "";
+
+            if (
+                draft.affected_steps &&
+                draft.affected_steps.length > 0
+            ) {
+                affectedText =
+                    draft.affected_steps
+                        .map(
+                            function (step) {
+                                return (
+                                    step.id +
+                                    " — " +
+                                    step.name
+                                );
+                            }
+                        )
+                        .join("\n");
+            }
+
+            meta.textContent =
+                "Änderung: global umbenennen" +
+                "\nTyp: " +
+                draft.node_type +
+                "\nNode: " +
+                draft.node_id +
+                "\nBetroffene Schritte:" +
+                "\n" +
+                (affectedText || "Keine");
+
+        } else {
+
+            meta.textContent =
+                "Schritt: " +
+                draft.step_id +
+                " — " +
+                (draft.step_name || "") +
+                "\n" +
+                "Typ: " +
+                draft.add_node.type +
+                "\n" +
+                "Relation: " +
+                draft.add_relation.type +
+                "\n" +
+                "Geplante ID: " +
+                draft.new_node_id;
+        }
+
+        let oldNameLabel = null;
+
+        if (isUpdate) {
+            oldNameLabel =
+                document.createElement(
+                    "label"
+                );
+
+            oldNameLabel.textContent =
+                "Bisheriger Name";
+
+            const oldNameInput =
+                document.createElement(
+                    "input"
+                );
+
+            oldNameInput.type = "text";
+            oldNameInput.value =
+                draft.old_name || "";
+            oldNameInput.disabled = true;
+
+            oldNameLabel.append(
+                oldNameInput
+            );
+        }
+
+        const nameLabel =
+            document.createElement(
+                "label"
+            );
+
+        nameLabel.textContent =
+            isUpdate
+                ? "Neuer Name"
+                : "Name";
+
+        const nameInput =
+            document.createElement(
+                "input"
+            );
+
+        nameInput.type = "text";
+
+        nameInput.value =
+            editableNode.name || "";
+
+        nameInput.disabled = true;
+
+        nameLabel.append(nameInput);
+
+        const descLabel =
+            document.createElement(
+                "label"
+            );
+
+        descLabel.textContent =
+            "Beschreibung";
+
+        const descInput =
+            document.createElement(
+                "textarea"
+            );
+
+        descInput.rows = 3;
+
+        descInput.value =
+            editableNode.description ||
+            "";
+
+        descInput.disabled = true;
+
+        descLabel.append(descInput);
+
+        const actions =
+            document.createElement(
+                "div"
+            );
+
+        actions.className =
+            "draft-actions";
+
+        function makeIconButton(
+            className,
+            title,
+            svgHtml
+        ) {
+            const button =
+                document.createElement(
+                    "button"
+                );
+
+            button.type = "button";
+            button.className = className;
+            button.title = title;
+            button.setAttribute(
+                "aria-label",
+                title
+            );
+            button.innerHTML = svgHtml;
+
+            return button;
+        }
+
+        const iconEdit =
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path d="M12 20h9"/>' +
+            '<path d="M16.5 3.5a2.1 2.1 0 0 1 3 3L7 19l-4 1 1-4 12.5-12.5z"/>' +
+            "</svg>";
+
+        const iconCheck =
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path d="M20 6L9 17l-5-5"/>' +
+            "</svg>";
+
+        const iconClose =
+            '<svg viewBox="0 0 24 24" aria-hidden="true">' +
+            '<path d="M18 6L6 18"/>' +
+            '<path d="M6 6l12 12"/>' +
+            "</svg>";
+
+        const editBtn = makeIconButton(
+            "btn-edit",
+            "Bearbeiten",
+            iconEdit
+        );
+
+        const confirmBtn =
+            makeIconButton(
+                "btn-confirm",
+                "Bestätigen",
+                iconCheck
+            );
+
+        const cancelBtn =
+            makeIconButton(
+                "btn-cancel",
+                "Abbrechen",
+                iconClose
+            );
+
+        let editing = false;
+
+        function disableDraftButtons() {
+            editBtn.disabled = true;
+            confirmBtn.disabled = true;
+            cancelBtn.disabled = true;
+        }
+
+        editBtn.addEventListener(
+            "click",
+            function () {
+
+                editing = !editing;
+
+                nameInput.disabled =
+                    !editing;
+
+                descInput.disabled =
+                    !editing;
+
+                editBtn.title = editing
+                    ? "Fertig"
+                    : "Bearbeiten";
+
+                editBtn.setAttribute(
+                    "aria-label",
+                    editBtn.title
+                );
+
+                if (editing) {
+                    nameInput.focus();
+                }
+            }
+        );
+
+        cancelBtn.addEventListener(
+            "click",
+            async function () {
+
+                disableDraftButtons();
+
+                status.textContent =
+                    "Entwurf wird verworfen...";
+
+                try {
+
+                    await fetch(
+                        "/graph/cancel",
+                        {
+                            method:
+                                "POST",
+                            headers: {
+                                "Content-Type":
+                                    "application/json"
+                            },
+                            body:
+                                JSON.stringify(
+                                    {
+                                        draft_id:
+                                            draft.draft_id
+                                    }
+                                )
+                        }
+                    );
+
+                } catch (error) {
+                    console.error(error);
+                }
+
+                turn.remove();
+
+                addHistoryEntry(
+                    "Abgebrochen",
+                    "Der Entwurf wurde nicht gespeichert."
+                );
+
+                status.textContent =
+                    IDLE_STATUS;
+            }
+        );
+
+        confirmBtn.addEventListener(
+            "click",
+            async function () {
+
+                disableDraftButtons();
+
+                status.textContent =
+                    "Speichere in den Wissensgraph...";
+
+                try {
+
+                    const response =
+                        await fetch(
+                            "/graph/confirm",
+                            {
+                                method:
+                                    "POST",
+                                headers: {
+                                    "Content-Type":
+                                        "application/json"
+                                },
+                                body:
+                                    JSON.stringify(
+                                        {
+                                            draft_id:
+                                                draft.draft_id,
+                                            edits: {
+                                                name:
+                                                    nameInput
+                                                        .value,
+                                                description:
+                                                    descInput
+                                                        .value
+                                            }
+                                        }
+                                    )
+                            }
+                        );
+
+                    const data =
+                        await response
+                            .json();
+
+                    if (
+                        !response.ok ||
+                        !data.ok
+                    ) {
+
+                        throw new Error(
+                            data.error ||
+                                "Speichern fehlgeschlagen"
+                        );
+                    }
+
+                    nameInput.disabled =
+                        true;
+
+                    descInput.disabled =
+                        true;
+
+                    editBtn.remove();
+                    cancelBtn.remove();
+                    confirmBtn.remove();
+
+                    addHistoryEntry(
+                        "Bestätigung",
+                        data.message
+                    );
+
+                    status.textContent =
+                        IDLE_STATUS;
+
+                } catch (error) {
+
+                    console.error(
+                        error
+                    );
+
+                    editBtn.disabled =
+                        false;
+
+                    confirmBtn.disabled =
+                        false;
+
+                    cancelBtn.disabled =
+                        false;
+
+                    status.textContent =
+                        "Speichern fehlgeschlagen";
+
+                    addHistoryEntry(
+                        "Fehler",
+                        String(
+                            error.message ||
+                                error
+                        )
+                    );
+                }
+            }
+        );
+
+        actions.append(
+            editBtn,
+            confirmBtn,
+            cancelBtn
+        );
+
+        card.append(meta);
+
+        if (oldNameLabel) {
+            card.append(oldNameLabel);
+        }
+
+        card.append(
+            nameLabel,
+            descLabel,
+            actions
+        );
+
+        turn.append(card);
+
+        return turn;
+    }
+
+
+    // =========================================================
+    // STOP CURRENT ANSWER
+    // =========================================================
+
+    async function playSpeechSegment(segment, signal, answerText) {
+        const animate = segment.animation ? await avatarReady : null;
+        if (signal.aborted) return;
+
+        const bytes = Uint8Array.from(atob(segment.audio), char => char.charCodeAt(0));
+        const url = URL.createObjectURL(new Blob([bytes], { type: "audio/wav" }));
+        const audio = new Audio(url);
+        currentAudio = audio;
+        const prefix = answerText.textContent;
+        const text = Array.from((prefix ? " " : "") + (segment.text ?? ""));
+        let visible = 0;
+        let typingFrame;
+        function revealText() {
+            if (audio.ended || signal.aborted) return;
+            if (Number.isFinite(audio.duration) && audio.duration > 0) {
+                const count = Math.floor(text.length * audio.currentTime / audio.duration);
+                if (count > visible) {
+                    visible = count;
+                    answerText.textContent = prefix + text.slice(0, count).join("");
+                }
+            }
+            typingFrame = requestAnimationFrame(revealText);
+        }
+        let finish;
+        try {
+            await new Promise((resolve, reject) => {
+                finish = resolve;
+                signal.addEventListener("abort", finish, { once: true });
+                audio.onended = () => {
+                    if (!signal.aborted) answerText.textContent = prefix + text.join("");
+                    finish();
+                };
+                audio.onerror = () => reject(new Error("Speech playback failed"));
+                startPlaybackViz(audio);
+                audio.play().then(() => {
+                    if (signal.aborted || audio.ended) return;
+                    answerText.closest(".turn").classList.remove("is-awaiting-answer");
+                    resetAvatar = animate?.(audio, segment.animation);
+                    revealText();
+                    setBuddyState("speaking");
+                    status.textContent = "Monti antwortet...";
+                }).catch(reject);
+            });
+        } finally {
+            cancelAnimationFrame(typingFrame);
+            signal.removeEventListener("abort", finish);
+            audio.pause();
+            URL.revokeObjectURL(url);
+            if (currentAudio === audio) {
+                resetAvatar?.();
+                resetAvatar = null;
+                currentAudio = null;
+                stopWaveViz();
+            }
+        }
+    }
+
+    function showReplyInHistory(info, turn) {
+        if (info.mode === "draft" && info.draft) {
+            addDraftHistoryEntry(info.question, info.draft, undefined, turn);
+        } else if (turn) {
+            turn.querySelector(".answer-text").textContent = info.answer;
+        } else {
+            addHistoryEntry(info.question, info.answer);
+        }
+    }
+
+    async function playBrowserReply(response, signal, turn) {
+        const reader = response.body.pipeThrough(new TextDecoderStream()).getReader();
+        let pending = "";
+        let question = "";
+        let info;
+        let answerText;
+        try {
+            while (!signal.aborted) {
+                const { value, done } = await reader.read();
+                if (done) throw new Error("Speech stream ended early");
+                pending += value;
+                let newline = pending.indexOf("\n");
+                while (newline !== -1 && !signal.aborted) {
+                    const segment = JSON.parse(pending.slice(0, newline));
+                    pending = pending.slice(newline + 1);
+                    if (segment.done) {
+                        if (answerText && info) answerText.textContent = info.answer;
+                        return;
+                    }
+                    if (segment.error) throw new Error(segment.error);
+                    if (segment.transcript !== undefined) {
+                        question = segment.transcript;
+                        if (!turn && question.trim()) {
+                            turn = addHistoryEntry(question, "");
+                            turn.classList.add("is-awaiting-answer");
+                            historyEl.scrollTop = 0;
+                        }
+                    } else if (segment.info) {
+                        info = segment.info;
+                    } else {
+                        if (!answerText) {
+                            if (info?.mode === "draft" && info.draft) {
+                                turn = addDraftHistoryEntry(info.question, info.draft, "", turn);
+                            } else {
+                                turn ??= addHistoryEntry(info?.question ?? question, "");
+                            }
+                            answerText = turn.querySelector(".answer-text");
+                        }
+                        await playSpeechSegment(segment, signal, answerText);
+                    }
+                    newline = pending.indexOf("\n");
+                }
+            }
+        } finally {
+            turn?.classList.remove("is-awaiting-answer");
+            await reader.cancel().catch(() => {});
+        }
+    }
+
+    async function askMonti(formData, sessionId, turn) {
+        if (!isCurrentSession(sessionId)) return;
+        const controller = new AbortController();
+        currentRequest = controller;
+        setBuddyState("processing");
+        status.textContent = "Monti denkt nach...";
+
+        try {
+            const response = await fetch("/ask?session=" + sessionId, {
+                method: "POST",
+                body: formData,
+                signal: controller.signal
+            });
+            if (!isCurrentSession(sessionId)) return;
+            if (!response.ok) throw new Error("Serverfehler: " + response.status);
+
+            const infoHeader = response.headers.get("X-Buddy-Info");
+            if (infoHeader) {
+                try {
+                    showReplyInHistory(JSON.parse(decodeURIComponent(infoHeader)), turn);
+                } catch (error) {
+                    console.error(error);
+                }
+            }
+
+            if (streamOrigin) {
+                const speechId = response.headers.get("X-Monti-Speech");
+                response.body?.cancel().catch(console.error);
+                currentRequest = null;
+                if (!speechId) {
+                    setBuddyState("error");
+                    status.textContent = "Piper-Audio konnte nicht an Unreal übergeben werden.";
+                    return;
+                }
+                unrealSpeech = { id: speechId, timer: armUnrealSpeechTimeout(speechId, 45000) };
+                status.textContent = "Monti bereitet die Sprachausgabe vor...";
+                sendUnrealSpeech("play", speechId);
+                return;
+            }
+
+            if (browserAvatar) {
+                await playBrowserReply(response, controller.signal, turn);
+            } else {
+                const audioData = await response.blob();
+                if (!isCurrentSession(sessionId)) return;
+                currentAudioUrl = URL.createObjectURL(audioData);
+                currentAudio = new Audio(currentAudioUrl);
+                setBuddyState("speaking");
+                status.textContent = "Monti antwortet...";
+                startPlaybackViz(currentAudio);
+                currentAudio.onended = () => {
+                    if (isCurrentSession(sessionId)) stopCurrentAnswer();
+                };
+                await currentAudio.play();
+                return;
+            }
+
+            if (isCurrentSession(sessionId)) stopCurrentAnswer();
+        } catch (error) {
+            if (!isCurrentSession(sessionId)) return;
+            stopCurrentAnswer();
+            if (error.name === "AbortError") return;
+            console.error(error);
+            setBuddyState("error");
+            status.textContent = "Etwas ist schiefgelaufen.";
+        } finally {
+            turn?.classList.remove("is-awaiting-answer");
+        }
+    }
+
+    document.getElementById("typedQuestion").addEventListener("submit", (event) => {
+        event.preventDefault();
+        const input = document.getElementById("questionInput");
+        const question = input.value.trim();
+        if (!question || pressActive || isRecording || recordingStartPending) return;
+
+        const sessionId = ++recordingGeneration;
+        stopCurrentAnswer();
+        ensureAudioContext();
+        const formData = new FormData();
+        formData.append("question", question);
+        input.value = "";
+        const turn = addHistoryEntry(question, "");
+        turn.classList.add("is-awaiting-answer");
+        historyEl.scrollTop = 0;
+        askMonti(formData, sessionId, turn);
+    });
+
+    function stopCurrentAnswer() {
+        resetAvatar?.();
+        resetAvatar = null;
+        if (unrealSpeech) {
+            sendUnrealSpeech("stop", unrealSpeech.id);
+            clearUnrealSpeech();
+        }
+
+        if (currentRequest) {
+
+            currentRequest.abort();
+
+            currentRequest = null;
+        }
+
+
+        if (currentAudio) {
+
+            currentAudio.onended = null;
+
+            currentAudio.pause();
+
+            currentAudio.currentTime = 0;
+
+            currentAudio = null;
+        }
+
+
+        if (currentAudioUrl) {
+
+            URL.revokeObjectURL(
+                currentAudioUrl
+            );
+
+            currentAudioUrl = null;
+        }
+
+
+        stopWaveViz();
+
+
+        setBuddyState(
+            "idle"
+        );
+
+
+        status.textContent =
+            IDLE_STATUS;
+    }
+
+
+    // =========================================================
+    // SESSION HELPERS
+    // =========================================================
+
+    function stopStream(stream) {
+
+        if (!stream) {
+            return;
+        }
+
+
+        stream
+            .getTracks()
+            .forEach(
+                function (track) {
+
+                    track.stop();
+                }
+            );
+    }
+
+
+    function isCurrentSession(
+        sessionId
+    ) {
+
+        return (
+            sessionId ===
+            recordingGeneration
+        );
+    }
+
+
+    function abortPartial() {
+
+        if (partialRequest) {
+
+            partialRequest.abort();
+
+            partialRequest = null;
+        }
+
+
+        partialBusy = false;
+    }
+
+
+    function blobExtension(
+        mimeType
+    ) {
+
+        if (
+            mimeType &&
+            mimeType.indexOf("mp4") !== -1
+        ) {
+
+            return "m4a";
+        }
+
+
+        return "webm";
+    }
+
+
+    // =========================================================
+    // PARTIAL TRANSCRIPTION
+    // =========================================================
+
+    async function sendPartialTranscript(
+        sessionId,
+        sessionChunks,
+        mimeType
+    ) {
+
+        if (
+            !isCurrentSession(sessionId) ||
+            !isRecording ||
+            sessionChunks.length === 0 ||
+            partialBusy
+        ) {
+
+            return;
+        }
+
+
+        partialBusy = true;
+
+
+        const partialBlob =
+            new Blob(
+                sessionChunks.slice(),
+                {
+                    type: mimeType
+                }
+            );
+
+
+        const formData =
+            new FormData();
+
+
+        formData.append(
+            "audio",
+            partialBlob,
+            "partial." +
+                blobExtension(mimeType)
+        );
+
+
+        const abortController =
+            new AbortController();
+
+
+        partialRequest =
+            abortController;
+
+
+        try {
+
+            const response =
+                await fetch(
+                    "/stt-partial?session=" +
+                        sessionId,
+                    {
+                        method: "POST",
+                        body: formData,
+                        signal:
+                            abortController.signal
+                    }
+                );
+
+
+            if (
+                !isCurrentSession(sessionId) ||
+                !isRecording
+            ) {
+
+                return;
+            }
+
+
+            if (!response.ok) {
+                return;
+            }
+
+
+            const data =
+                await response.json();
+
+
+            if (
+                !isCurrentSession(sessionId) ||
+                !isRecording
+            ) {
+
+                return;
+            }
+
+
+            if (data.text) {
+
+                status.textContent =
+                    data.text;
+            }
+
+
+        } catch (error) {
+
+            if (
+                error.name !==
+                "AbortError"
+            ) {
+
+                console.error(
+                    error
+                );
+            }
+
+
+        } finally {
+
+            if (
+                partialRequest ===
+                abortController
+            ) {
+
+                partialRequest = null;
+
+                partialBusy = false;
+            }
+        }
+    }
+
+
+    // =========================================================
+    // START RECORDING
+    // =========================================================
+
+    async function startRecording(wakeCapture = null) {
+
+        if (
+            isRecording ||
+            recordingStartPending
+        ) {
+
+            return;
+        }
+
+
+        if (!pressActive && !wakeCapture) {
+            return;
+        }
+
+
+        recordingStartPending = true;
+
+
+        const sessionId =
+            ++recordingGeneration;
+
+
+        let stream = null;
+
+
+        try {
+
+            stopCurrentAnswer();
+
+            abortPartial();
+
+
+            stream = wakeCapture
+                ? wakeCapture.stream.clone()
+                : await navigator.mediaDevices.getUserMedia({ audio: true });
+
+
+            // User released the button while
+            // the browser was requesting microphone access.
+            if (
+                !isCurrentSession(sessionId) ||
+                (!pressActive && !wakeCapture)
+            ) {
+
+                stopStream(stream);
+
+                stream = null;
+
+                return;
+            }
+
+
+            let mimeType = "";
+
+
+            if (
+                window.MediaRecorder &&
+                MediaRecorder.isTypeSupported(
+                    "audio/webm;codecs=opus"
+                )
+            ) {
+
+                mimeType =
+                    "audio/webm;codecs=opus";
+
+            } else if (
+                window.MediaRecorder &&
+                MediaRecorder.isTypeSupported(
+                    "audio/webm"
+                )
+            ) {
+
+                mimeType =
+                    "audio/webm";
+            }
+
+
+            mediaRecorder =
+                mimeType
+                    ? new MediaRecorder(
+                        stream,
+                        {
+                            mimeType:
+                                mimeType
+                        }
+                    )
+                    : new MediaRecorder(
+                        stream
+                    );
+
+
+            const blobType =
+                mediaRecorder.mimeType ||
+                mimeType ||
+                "audio/webm";
+
+
+            // IMPORTANT:
+            // Each recording gets its own chunk array.
+            const sessionChunks = [];
+
+
+            mediaRecorder.ondataavailable =
+                function (event) {
+
+                    if (
+                        event.data &&
+                        event.data.size > 0
+                    ) {
+
+                        sessionChunks.push(
+                            event.data
+                        );
+
+
+                        sendPartialTranscript(
+                            sessionId,
+                            sessionChunks,
+                            blobType
+                        );
+                    }
+                };
+
+
+            mediaRecorder.onstop =
+                async function () {
+
+                    const stillCurrent =
+                        isCurrentSession(
+                            sessionId
+                        );
+
+
+                    if (stillCurrent) {
+
+                        stopWaveViz();
+
+                        abortPartial();
+                    }
+
+
+                    stopStream(stream);
+
+                    stream = null;
+                    if (wakeCapture && activeWakeCapture === wakeCapture) {
+                        activeWakeCapture = null;
+                    }
+
+
+                    const audioBlob =
+                        new Blob(
+                            sessionChunks.slice(),
+                            {
+                                type:
+                                    blobType
+                            }
+                        );
+
+
+                    console.log(
+                        "[monti] recording finished",
+                        "session=" +
+                            sessionId,
+                        "current=" +
+                            stillCurrent,
+                        "chunks=" +
+                            sessionChunks.length,
+                        "bytes=" +
+                            audioBlob.size,
+                        "type=" +
+                            blobType
+                    );
+
+
+                    if (
+                        audioBlob.size === 0 || (wakeCapture && !wakeCapture.spoke)
+                    ) {
+
+                        if (stillCurrent) {
+
+                            setBuddyState(
+                                "idle"
+                            );
+
+                            status.textContent =
+                                IDLE_STATUS;
+                        }
+
+                        return;
+                    }
+
+
+                    const formData = new FormData();
+                    formData.append("audio", audioBlob, "question." + blobExtension(blobType));
+                    await askMonti(formData, sessionId);
+                };
+
+
+            // =====================================================
+            // START MEDIA RECORDER
+            // =====================================================
+
+            isRecording = true;
+
+
+            mediaRecorder.start(
+                partialIntervalMs
+            );
+
+
+            setBuddyState(
+                "listening"
+            );
+
+
+            status.textContent =
+                "Ich höre zu...";
+
+
+            startMicViz(
+                stream
+            );
+
+
+        } catch (error) {
+
+            console.error(
+                error
+            );
+
+
+            if (stream) {
+
+                stopStream(stream);
+
+                stream = null;
+            }
+
+
+            if (
+                !isCurrentSession(
+                    sessionId
+                )
+            ) {
+
+                return;
+            }
+
+
+            isRecording = false;
+
+            pressActive = false;
+            if (activeWakeCapture === wakeCapture) activeWakeCapture = null;
+
+
+            stopWaveViz();
+
+
+            setBuddyState(
+                "error"
+            );
+
+
+            status.textContent =
+                "Mikrofon konnte nicht verwendet werden.";
+
+
+        } finally {
+
+            recordingStartPending =
+                false;
+        }
+    }
+
+
+    // =========================================================
+    // STOP RECORDING
+    // =========================================================
+
+    function stopRecording() {
+
+        if (!isRecording) {
+            return;
+        }
+
+
+        isRecording = false;
+
+
+        setBuddyState(
+            "processing"
+        );
+
+
+        status.textContent =
+            "Aufnahme wird verarbeitet...";
+
+
+        const recorder =
+            mediaRecorder;
+
+
+        if (
+            recorder &&
+            recorder.state === "recording"
+        ) {
+
+            recorder.stop();
+        }
+    }
+
+
+    // =========================================================
+    // PUSH TO TALK
+    // =========================================================
+
+    let talkKey = null;
+    let talkPointer = null;
+    let activeWakeCapture = null;
+
+    function endTalkPress() {
+        talkKey = null;
+        talkPointer = null;
+        pressActive = false;
+        stopRecording();
+    }
+
+    avatar.addEventListener("keydown", (event) => {
+        if (event.key !== " " && event.key !== "Enter") return;
+        event.preventDefault();
+        if (event.repeat || pressActive || activeWakeCapture) return;
+        talkKey = event.key;
+        pressActive = true;
+        startRecording();
+    });
+
+    avatar.addEventListener("keyup", (event) => {
+        if (event.key !== talkKey) return;
+        event.preventDefault();
+        endTalkPress();
+    });
+
+    avatar.addEventListener("blur", () => {
+        if (talkKey !== null) endTalkPress();
+    });
+
+    avatar.addEventListener("pointerdown", (event) => {
+        if (pressActive || activeWakeCapture || !event.isPrimary || event.button !== 0) return;
+        event.preventDefault();
+        avatar.focus({ preventScroll: true });
+        avatar.setPointerCapture(event.pointerId);
+        talkPointer = event.pointerId;
+        pressActive = true;
+        startRecording();
+    });
+
+    for (const type of ["pointerup", "pointercancel", "lostpointercapture"]) {
+        avatar.addEventListener(type, (event) => {
+            if (event.pointerId === talkPointer) endTalkPress();
+        });
+    }
+
+    avatar.addEventListener("contextmenu", (event) => event.preventDefault());
+
+    const wakeToggle = document.getElementById("wakeToggle");
+    let wakeListener = null;
+    let wakeSessionId;
+    wakeToggle.hidden = !window.BUDDY_CONFIG?.wakeWord;
+
+    function disableWakeWord() {
+        const listener = wakeListener;
+        wakeListener = null;
+        if (listener) {
+            listener.abort.abort();
+            stopStream(listener.stream);
+            listener.context?.close().catch(console.error);
+        }
+        if (activeWakeCapture && isRecording) stopRecording();
+        wakeToggle.setAttribute("aria-checked", "false");
+    }
+
+    function canDetectWakeWord() {
+        return !pressActive && !isRecording && !recordingStartPending &&
+            !currentRequest && !currentAudio && !unrealSpeech;
+    }
+
+    async function handleWakeAudio(listener, { pcm, level }) {
+        if (wakeListener !== listener) return;
+        if (activeWakeCapture) {
+            if (!isRecording) return;
+            const now = performance.now();
+            if (level > 0.012) {
+                activeWakeCapture.spoke = true;
+                activeWakeCapture.lastVoice = now;
+            }
+            const silenceLimit = activeWakeCapture.spoke ? 1400 : 5000;
+            if (now - activeWakeCapture.lastVoice >= silenceLimit ||
+                now - activeWakeCapture.started >= 20000) {
+                stopRecording();
+            }
+            return;
+        }
+        if (!canDetectWakeWord()) {
+            listener.blocks.length = 0;
+            return;
+        }
+        listener.blocks.push(pcm);
+        if (listener.blocks.length > 3) listener.blocks.shift();
+        if (listener.sending || listener.blocks.length < 2) return;
+        listener.sending = true;
+        try {
+            const response = await fetch(listener.url, {
+                method: "POST",
+                body: new Blob(listener.blocks.splice(0)),
+                signal: listener.abort.signal,
+            });
+            if (!response.ok) throw new Error("Wake-word detection failed");
+            const { detected } = await response.json();
+            if (detected && wakeListener === listener && canDetectWakeWord()) {
+                listener.blocks.length = 0;
+                const now = performance.now();
+                activeWakeCapture = { stream: listener.stream, started: now, lastVoice: now, spoke: false };
+                startRecording(activeWakeCapture);
+            }
+        } catch (error) {
+            if (wakeListener === listener) {
+                disableWakeWord();
+                status.textContent = "Hey Monti ist nicht verfügbar.";
+                console.error(error);
+            }
+        } finally {
+            listener.sending = false;
+        }
+    }
+
+    wakeToggle.addEventListener("click", async () => {
+        if (wakeListener) {
+            disableWakeWord();
+            return;
+        }
+        wakeSessionId ??= crypto.randomUUID().replace(/-/g, "");
+        const listener = { url: "/wake-word?session=" + wakeSessionId, blocks: [], abort: new AbortController() };
+        wakeListener = listener;
+        wakeToggle.setAttribute("aria-checked", "true");
+        try {
+            const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
+            if (wakeListener !== listener) {
+                stopStream(stream);
+                return;
+            }
+            listener.stream = stream;
+            listener.context = new AudioContext({ sampleRate: 16000 });
+            if (listener.context.sampleRate !== 16000) throw new Error("16 kHz microphone processing unavailable");
+            await listener.context.resume();
+            await listener.context.audioWorklet.addModule("/frontend/wake-word-processor.js");
+            const ready = await fetch(listener.url, { method: "POST", signal: listener.abort.signal });
+            if (wakeListener !== listener) return;
+            if (!ready.ok) throw new Error("Could not load the wake-word model");
+            const source = listener.context.createMediaStreamSource(listener.stream);
+            const processor = new AudioWorkletNode(listener.context, "monti-wake-word");
+            processor.port.onmessage = event => handleWakeAudio(listener, event.data);
+            source.connect(processor).connect(listener.context.destination);
+        } catch (error) {
+            if (wakeListener !== listener) return;
+            disableWakeWord();
+            status.textContent = "Hey Monti ist nicht verfügbar. Prüfe den Mikrofonzugriff.";
+            console.error(error);
+        }
+    });
+
+
+    // =========================================================
+    // INITIAL STATE
+    // =========================================================
+
+    setBuddyState(
+        "idle"
+    );
+
+
+    status.textContent =
+        IDLE_STATUS;
+
+</script>
+
+</body>
+
+</html>
