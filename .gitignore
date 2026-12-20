@@ -1,8 +1,13 @@
 /config.yaml
 /.venv/
+/.neon-venv/
+/camera-state/
 __pycache__/
 *.pyc
 /Audio2Face-3D-SDK/
+/de_DE-thorsten-medium.onnx
+/de_DE-thorsten-medium.onnx.json
+/*.download
 /models/
 /monti-ace-audio/
 /temp_ask_*

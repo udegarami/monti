@@ -1,0 +1,244 @@
+{
+  "id": "saarpolygon",
+  "title": "Saarpolygon",
+  "revision": "2026-12-de-2",
+  "description": "Demo-Montage: Grundplatte, zwei Arme und ein oberes Verbindungsstück, mit vier gleichen Schrauben verschraubt. Die beiden Arme können in beliebiger Reihenfolge montiert werden. Rekonstruiert für das zusammengeführte Monti-Projekt; Drehmomente und Werkzeuggrößen sind nicht angegeben.",
+  "instruction_status": "provided",
+  "parts": [
+    {
+      "id": "bottom_plate",
+      "name": "Grundplatte",
+      "vision_name": "Bottom plate",
+      "quantity": 1,
+      "visual_description": "Flat black plate with green tape. It has one groove for each arm."
+    },
+    {
+      "id": "left_arm",
+      "name": "Linker Arm",
+      "vision_name": "Left arm",
+      "quantity": 1,
+      "visual_description": "Long black arm with orange tape. Its foot fits the left groove of the base."
+    },
+    {
+      "id": "right_arm",
+      "name": "Rechter Arm",
+      "vision_name": "Right arm",
+      "quantity": 1,
+      "visual_description": "Long black arm with blue tape. Its foot fits the right groove of the base."
+    },
+    {
+      "id": "top_connector",
+      "name": "Oberes Verbindungsstück",
+      "vision_name": "Top connector",
+      "quantity": 1,
+      "visual_description": "Short black bracket without any marking. It bridges the upper ends of both arms."
+    },
+    {
+      "id": "screw",
+      "name": "Schraube",
+      "vision_name": "Screw",
+      "quantity": 4,
+      "visual_description": "Socket-head screw with a threaded shaft. All four screws are the same type."
+    }
+  ],
+  "steps": [
+    {
+      "id": "inventory",
+      "title": "Teile prüfen",
+      "instruction": "Lege die Grundplatte (grünes Klebeband), den linken Arm (oranges Klebeband), den rechten Arm (blaues Klebeband), das obere Verbindungsstück und vier gleiche Schrauben bereit. Fehlt ein Teil, frage deine Schichtleitung.",
+      "part_ids": [
+        "bottom_plate",
+        "left_arm",
+        "right_arm",
+        "top_connector",
+        "screw"
+      ],
+      "completion_checks": [
+        {
+          "id": "four_parts",
+          "label": "Grundplatte, beide Arme und oberes Verbindungsstück liegen bereit",
+          "verification": "operator"
+        },
+        {
+          "id": "four_screws",
+          "label": "Vier gleiche Schrauben liegen bereit",
+          "verification": "operator"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": []
+    },
+    {
+      "id": "slot_left",
+      "title": "Linken Arm in die Grundplatte einsetzen",
+      "instruction": "Stecke den Fuß des linken Arms (oranges Klebeband) senkrecht in die passende Nut auf der linken Seite der Grundplatte, bis er vollständig aufliegt.",
+      "part_ids": [
+        "left_arm",
+        "bottom_plate"
+      ],
+      "completion_checks": [
+        {
+          "id": "left_in_base",
+          "label": "Linker Arm steckt vollständig in der linken Nut",
+          "verification": "visual"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "inventory"
+      ],
+      "visual_check": {
+        "question": "Where is the bar with orange tape relative to the plate with green tape?",
+        "not_done": "lying loose on the table",
+        "done": "standing in the left groove of the plate"
+      }
+    },
+    {
+      "id": "slot_right",
+      "title": "Rechten Arm in die Grundplatte einsetzen",
+      "instruction": "Stecke den Fuß des rechten Arms (blaues Klebeband) senkrecht in die passende Nut auf der rechten Seite der Grundplatte, bis er vollständig aufliegt.",
+      "part_ids": [
+        "right_arm",
+        "bottom_plate"
+      ],
+      "completion_checks": [
+        {
+          "id": "right_in_base",
+          "label": "Rechter Arm steckt vollständig in der rechten Nut",
+          "verification": "visual"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "inventory"
+      ],
+      "visual_check": {
+        "question": "Where is the bar with blue tape relative to the plate with green tape?",
+        "not_done": "lying loose on the table",
+        "done": "standing in the right groove of the plate"
+      }
+    },
+    {
+      "id": "screw_left",
+      "title": "Linken Arm verschrauben",
+      "instruction": "Sichere den linken Arm mit einer Schraube von unten durch die Grundplatte. Ziehe sie handfest an; ein Drehmoment ist in dieser Anleitung nicht angegeben.",
+      "part_ids": [
+        "left_arm",
+        "bottom_plate",
+        "screw"
+      ],
+      "completion_checks": [
+        {
+          "id": "left_screw_tight",
+          "label": "Schraube am linken Arm sitzt fest",
+          "verification": "tool"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "slot_left"
+      ]
+    },
+    {
+      "id": "screw_right",
+      "title": "Rechten Arm verschrauben",
+      "instruction": "Sichere den rechten Arm mit einer Schraube von unten durch die Grundplatte. Ziehe sie handfest an; ein Drehmoment ist in dieser Anleitung nicht angegeben.",
+      "part_ids": [
+        "right_arm",
+        "bottom_plate",
+        "screw"
+      ],
+      "completion_checks": [
+        {
+          "id": "right_screw_tight",
+          "label": "Schraube am rechten Arm sitzt fest",
+          "verification": "tool"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "slot_right"
+      ]
+    },
+    {
+      "id": "fit_top",
+      "title": "Oberes Verbindungsstück aufsetzen",
+      "instruction": "Setze das obere Verbindungsstück so auf die oberen Enden beider Arme, dass beide Bohrungen über den Armen liegen.",
+      "part_ids": [
+        "top_connector",
+        "left_arm",
+        "right_arm"
+      ],
+      "completion_checks": [
+        {
+          "id": "top_seated",
+          "label": "Verbindungsstück liegt auf beiden Armen auf",
+          "verification": "visual"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "screw_left",
+        "screw_right"
+      ],
+      "visual_check": {
+        "question": "Where is the short unmarked bracket relative to the two upright arms?",
+        "not_done": "separate from the arms",
+        "done": "resting across the top of both arms"
+      }
+    },
+    {
+      "id": "screw_top",
+      "title": "Oberes Verbindungsstück verschrauben",
+      "instruction": "Verschraube das obere Verbindungsstück mit den beiden letzten Schrauben, je eine pro Arm. Ziehe sie handfest an; ein Drehmoment ist in dieser Anleitung nicht angegeben.",
+      "part_ids": [
+        "top_connector",
+        "left_arm",
+        "right_arm",
+        "screw"
+      ],
+      "completion_checks": [
+        {
+          "id": "top_screws_tight",
+          "label": "Beide Schrauben am Verbindungsstück sitzen fest",
+          "verification": "tool"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "fit_top"
+      ]
+    },
+    {
+      "id": "final_review",
+      "title": "Endkontrolle",
+      "instruction": "Prüfe, dass alle vier Schrauben sitzen, beide Arme senkrecht stehen und nichts wackelt. Melde Auffälligkeiten deiner Schichtleitung.",
+      "part_ids": [
+        "bottom_plate",
+        "left_arm",
+        "right_arm",
+        "top_connector",
+        "screw"
+      ],
+      "completion_checks": [
+        {
+          "id": "assembly_stable",
+          "label": "Baugruppe ist stabil und alle Schrauben sitzen",
+          "verification": "operator"
+        }
+      ],
+      "reference_images": [],
+      "requires_configuration": false,
+      "depends_on": [
+        "screw_top"
+      ]
+    }
+  ]
+}

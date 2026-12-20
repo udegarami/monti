@@ -10,6 +10,9 @@ if (-not (Test-Path 'Audio2Face-3D-SDK/_data/audio2face-models/audio2face-3d-v2.
     throw 'Run setup.ps1 to build the Audio2Face engine for this PC.'
 }
 $env:MONTI_BROWSER_AVATAR = '1'
+if (-not $env:MONTI_CAMERA_STATE_DIR) {
+    $env:MONTI_CAMERA_STATE_DIR = Join-Path $PSScriptRoot 'camera-state'
+}
 $env:MONTI_GROUNDED_QWEN = if ($GroundedQwen) { '1' } else { '0' }
 & $python -m flask --app server run --host 127.0.0.1 --port 8766
 exit $LASTEXITCODE

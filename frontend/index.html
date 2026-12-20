@@ -368,6 +368,65 @@
             transform: translateX(0);
         }
 
+        .neon-content {
+            min-height: 0;
+            overflow-y: auto;
+            padding-right: 0.35rem;
+        }
+
+        .workstation-camera {
+            margin-top: 1.25rem;
+            padding-top: 1rem;
+            border-top: 1px solid rgba(120, 190, 220, 0.35);
+        }
+
+        .workstation-camera h3 { margin: 0 0 0.65rem; }
+        .workstation-camera video {
+            width: 100%;
+            border-radius: 0.75rem;
+            background: #05131e;
+        }
+
+        .workstation-controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 0.5rem;
+            margin: 0.75rem 0 1rem;
+        }
+
+        .workstation-controls select {
+            max-width: 100%;
+            padding: 0.55rem 0.75rem;
+            border: 1px solid rgba(120, 190, 220, 0.45);
+            border-radius: 0.6rem;
+            background: #102b3c;
+            color: white;
+            font: inherit;
+        }
+
+        .workstation-controls:not(:has(select:not([hidden]))) { display: none; }
+
+        .workstation-results {
+            display: grid;
+            gap: 0.65rem;
+        }
+
+        .workstation-card {
+            padding: 0.8rem 0.95rem;
+            border: 1px solid rgba(120, 190, 220, 0.24);
+            border-radius: 0.75rem;
+            background: #0e2433;
+        }
+
+        .workstation-card h4 { margin: 0 0 0.35rem; }
+        .workstation-card p {
+            margin: 0;
+            color: #c9dfe9;
+            line-height: 1.5;
+            overflow-wrap: anywhere;
+        }
+
+        #neonDescriptionCard { margin-top: 0.8rem; }
         /* Button sitzt links am Panel und fahrt mit */
         .neon-toggle {
             position: absolute;
@@ -416,7 +475,7 @@
         }
 
         .neon-title {
-            margin: 0;
+            margin: 0 0 0.8rem;
 
             color: #d7ecf7;
 
@@ -466,12 +525,36 @@
         }
 
         .neon-status {
-            margin: 0;
+            margin: 0.65rem 0 0;
 
             color: rgba(200, 220, 230, 0.85);
 
             font-size: 0.82rem;
         }
+
+        .neon-heading {
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 0.4rem 0.75rem;
+            margin-bottom: 0.8rem;
+        }
+
+        .neon-heading .neon-title,
+        .workstation-camera .neon-heading h3 { margin: 0; }
+
+        .neon-camera-setting {
+            display: flex;
+            align-items: center;
+            gap: 0.6rem;
+            margin-left: auto;
+            color: #d7ecf7;
+            cursor: pointer;
+        }
+
+        .neon-camera-setting input { accent-color: #82c9e6; }
+        .neon-frame[hidden] { display: none; }
 
         .status {
             margin: 0;
@@ -1540,14 +1623,19 @@
                 aria-expanded="false"
                 aria-controls="neonPanel"
             >
-                Neon Sicht
+                Kameras
             </button>
 
-            <h2 class="neon-title">
-                Neon Sicht
-            </h2>
+            <div class="neon-content">
+            <header class="neon-heading">
+                <h2 class="neon-title">Kamera-Brille</h2>
+                <label class="neon-camera-setting">
+                    <input id="neonEnabled" type="checkbox" checked>
+                    Neon-Brille verwenden
+                </label>
+            </header>
 
-            <div class="neon-frame">
+            <div class="neon-frame" id="neonFrame">
                 <img
                     id="neonView"
                     alt="Live-Bild der Neon-Brille"
@@ -1561,12 +1649,43 @@
                 Warte auf Brillenbild…
             </p>
 
+            <section id="neonDescriptionCard" class="workstation-card" aria-labelledby="neonDescriptionTitle" hidden>
+                <h4 id="neonDescriptionTitle">Augensicht</h4>
+                <p id="neonDescription">Warte auf die erste Bildbeschreibung …</p>
+            </section>
+
+            <section class="workstation-camera" aria-labelledby="workstationTitle">
+                <header class="neon-heading">
+                    <h3 id="workstationTitle">Arbeitsplatzkamera</h3>
+                    <label class="neon-camera-setting">
+                        <input id="workstationToggle" type="checkbox">
+                        Arbeitsplatzkamera verwenden
+                    </label>
+                </header>
+                <video id="workstationVideo" autoplay muted playsinline hidden aria-label="Live-Bild der Arbeitsplatzkamera"></video>
+                <div class="workstation-controls">
+                    <select id="workstationDevice" aria-label="Arbeitsplatzkamera auswählen" hidden></select>
+                </div>
+                <div class="workstation-results">
+                    <section class="workstation-card" aria-labelledby="workstationDescriptionTitle">
+                        <h4 id="workstationDescriptionTitle">Was Monti sieht</h4>
+                        <p id="workstationDescription">Starte die Kamera, um zu beginnen.</p>
+                    </section>
+                    <section class="workstation-card" aria-labelledby="workstationState">
+                        <h4 id="workstationState">Monti bereit</h4>
+                        <p id="workstationAdvice" role="status">Wartet auf die Kamera.</p>
+                    </section>
+                </div>
+            </section>
+            </div>
+
         </section>
 
     </main>
 
 
     <script src="/config.js"></script>
+    <script defer src="/frontend/workstation-camera.js"></script>
     <script type="importmap">
         {"imports":{"three":"/frontend/avatar-preview/vendor/three.module.min.js"}}
     </script>
@@ -1631,12 +1750,6 @@
     const neonStreamUrl =
         "http://127.0.0.1:5001/stream";
 
-    // Fallback ueber Monti-Proxy (einzelne JPEGs)
-    const neonProxyRefreshMs = 100;
-
-    let neonUsingProxy = false;
-
-
     // =========================================================
     // NEON PANEL: ein-/ausklappen (von rechts nach links)
     // =========================================================
@@ -1659,7 +1772,7 @@
             );
             neonToggle.textContent = open
                 ? "Schliessen"
-                : "Neon Sicht";
+                : "Kameras";
         }
 
         if (neonPanel) {
@@ -1667,7 +1780,9 @@
                 "aria-hidden",
                 open ? "false" : "true"
             );
+            if (!open) neonPanel.dispatchEvent(new Event("neon-panel-closed"));
         }
+        updateNeonDescriptions();
     }
 
     if (neonToggle) {
@@ -1684,85 +1799,107 @@
     // NEON LIVE VIEW
     // =========================================================
 
-    function startNeonProxyFallback() {
+    const neonEnabled = document.getElementById("neonEnabled");
+    const neonFrame = document.getElementById("neonFrame");
+    let neonRefreshTimer;
+    let neonReachable;
+    const neonDescriptionCard = document.getElementById("neonDescriptionCard");
+    const neonDescription = document.getElementById("neonDescription");
+    let neonDescriptionRun;
 
-        if (neonUsingProxy || !neonView) {
+    function updateNeonDescriptions() {
+        const enabled = neonPanelOpen && neonEnabled.checked;
+        neonDescriptionCard.hidden = !enabled;
+        if (!enabled) {
+            if (neonDescriptionRun) {
+                clearTimeout(neonDescriptionRun.timer);
+                neonDescriptionRun.controller.abort();
+                neonDescriptionRun = null;
+            }
             return;
         }
+        if (neonDescriptionRun) return;
+        const run = { controller: new AbortController() };
+        neonDescriptionRun = run;
+        neonDescription.textContent = "Warte auf die erste Bildbeschreibung …";
 
-        neonUsingProxy = true;
-
-        let loading = false;
-
-        function refreshNeonView() {
-
-            if (!neonView || loading) {
-                return;
+        async function describe() {
+            try {
+                if (neonReachable === false) {
+                    neonDescription.textContent = "Warte auf die Verbindung zur Neon-Brille …";
+                    return;
+                }
+                const response = await fetch("/neon/description", {
+                    signal: run.controller.signal,
+                    cache: "no-store"
+                });
+                if (response.status === 204 || neonDescriptionRun !== run) return;
+                if (!response.ok) throw new Error("Bildbeschreibung nicht verfügbar");
+                const result = await response.json();
+                if (neonDescriptionRun === run) neonDescription.textContent = result.description;
+            } catch (error) {
+                if (neonDescriptionRun === run) neonDescription.textContent = "Bildbeschreibung momentan nicht verfügbar.";
+            } finally {
+                if (neonDescriptionRun === run) run.timer = setTimeout(describe, 5000);
             }
-
-            loading = true;
-            neonView.src =
-                "/neon/frame?t=" + Date.now();
         }
 
-        neonView.onload = function () {
-            loading = false;
-
-            if (neonStatus) {
-                neonStatus.textContent =
-                    "Live-Bild (Proxy-Modus)";
-            }
-        };
-
-        neonView.onerror = function () {
-            loading = false;
-
-            if (neonStatus) {
-                neonStatus.textContent =
-                    "Keine Verbindung zum VLM-Server (Port 5001)";
-            }
-        };
-
-        if (neonStatus) {
-            neonStatus.textContent =
-                "Stream fehlgeschlagen – versuche Proxy…";
-        }
-
-        refreshNeonView();
-        setInterval(
-            refreshNeonView,
-            neonProxyRefreshMs
-        );
+        describe();
     }
 
-
-    if (neonView) {
-
-        neonView.onload = function () {
-
-            if (neonUsingProxy) {
-                return;
-            }
-
-            if (neonStatus) {
-                neonStatus.textContent =
-                    "Live-Bild der Neon-Brille (~30 FPS)";
-            }
+    function startNeonFrameFallback() {
+        let started;
+        function loadFrame() {
+            if (!neonEnabled.checked) return;
+            started = performance.now();
+            neonView.src = "/neon/frame?t=" + Date.now();
+        }
+        neonView.onload = () => {
+            neonReachable = true;
+            neonStatus.textContent = "Live-Bild (Proxy-Modus)";
+            neonRefreshTimer = setTimeout(loadFrame, Math.max(0, 1000 / 30 - (performance.now() - started)));
         };
-
-        neonView.onerror = function () {
-
-            if (neonUsingProxy) {
-                return;
-            }
-
-            // Falls /stream nicht geht: einzelne Frames ueber Monti
-            startNeonProxyFallback();
+        neonView.onerror = () => {
+            neonReachable = false;
+            neonStatus.textContent = "Keine Verbindung zum VLM-Server (Port 5001)";
+            neonRefreshTimer = setTimeout(loadFrame, 1000);
         };
+        loadFrame();
+    }
 
-        // MJPEG: Browser aktualisiert das <img> von allein
+    function startNeonProxy() {
+        neonStatus.textContent = "Verbinde mit Neon (Proxy-Modus) …";
+        neonView.onload = () => {
+            neonReachable = true;
+            neonStatus.textContent = "Live-Bild (Proxy-Modus)";
+        };
+        neonView.onerror = startNeonFrameFallback;
+        neonView.src = "/neon/stream";
+    }
+
+    function updateNeon() {
+        clearTimeout(neonRefreshTimer);
+        neonReachable = undefined;
+        updateNeonDescriptions();
+        neonFrame.hidden = !neonEnabled.checked;
+        neonView.onload = null;
+        neonView.onerror = null;
+        if (!neonEnabled.checked) {
+            neonView.removeAttribute("src");
+            neonStatus.textContent = "Neon-Brille ausgeschaltet";
+            return;
+        }
+        neonStatus.textContent = "Warte auf Brillenbild…";
+        neonView.onload = () => {
+            neonReachable = true;
+            neonStatus.textContent = "Live-Bild der Neon-Brille";
+        };
+        neonView.onerror = startNeonProxy;
         neonView.src = neonStreamUrl;
     }
+
+    neonEnabled.addEventListener("change", updateNeon);
+    updateNeon();
 
 
     // =========================================================
@@ -2932,6 +3069,9 @@
 
     async function askMonti(formData, sessionId, turn) {
         if (!isCurrentSession(sessionId)) return;
+        const workstationSession = document.getElementById("workstationVideo").dataset.sessionId;
+        if (workstationSession) formData.set("workstation_session", workstationSession);
+        formData.set("use_neon", neonEnabled.checked && neonReachable !== false ? "1" : "0");
         const controller = new AbortController();
         currentRequest = controller;
         setBuddyState("processing");

@@ -1,8 +1,51 @@
+param([string]$Audio2FaceZip, [string]$Audio2FaceUrl, [string]$Audio2FaceDirectory)
+
 $ErrorActionPreference = 'Stop'
 Set-Location -LiteralPath $PSScriptRoot
 
+if (-not (Test-Path 'Audio2Face-3D-SDK')) {
+    if ($Audio2FaceUrl) {
+        $Audio2FaceZip = Join-Path ([System.IO.Path]::GetTempPath()) "monti-audio2face-$([guid]::NewGuid()).zip"
+        try {
+            Invoke-WebRequest -Uri $Audio2FaceUrl -OutFile $Audio2FaceZip -UseBasicParsing
+            Expand-Archive -LiteralPath $Audio2FaceZip -DestinationPath $PSScriptRoot
+        } finally {
+            if (Test-Path -LiteralPath $Audio2FaceZip) { Remove-Item -LiteralPath $Audio2FaceZip }
+        }
+    } elseif ($Audio2FaceZip) {
+        Expand-Archive -LiteralPath $Audio2FaceZip -DestinationPath $PSScriptRoot
+    } elseif ($Audio2FaceDirectory) {
+        Copy-Item -LiteralPath $Audio2FaceDirectory -Destination 'Audio2Face-3D-SDK' -Recurse
+    } else {
+        throw 'Provide the Monti Audio2Face runtime with -Audio2FaceZip or -Audio2FaceUrl. See README.md.'
+    }
+}
+
+$sdk = 'Audio2Face-3D-SDK'
+$exporter = "$sdk/_build/release/audio2face-sdk/source/samples/sample-a2f-executor/monti-export.exe"
+if (-not (Test-Path -LiteralPath $exporter)) {
+    throw 'The Monti Audio2Face exporter is missing. Use the Monti runtime package described in README.md.'
+}
+
+$voiceUrl = 'https://huggingface.co/rhasspy/piper-voices/resolve/main/de/de_DE/thorsten/medium'
+$voiceFolder = 'models/piper'
+New-Item -ItemType Directory -Path $voiceFolder -Force | Out-Null
+foreach ($file in 'de_DE-thorsten-medium.onnx', 'de_DE-thorsten-medium.onnx.json') {
+    $voicePath = Join-Path $voiceFolder $file
+    if (-not (Test-Path -LiteralPath $voicePath)) {
+        Invoke-WebRequest -Uri "$voiceUrl/$file" -OutFile "$voicePath.download" -UseBasicParsing
+        Move-Item -LiteralPath "$voicePath.download" -Destination $voicePath
+    }
+}
+
 if (-not (Test-Path 'config.yaml')) {
     Copy-Item -LiteralPath 'config.example.yaml' -Destination 'config.yaml'
+} else {
+    $config = Get-Content -LiteralPath 'config.yaml' -Raw
+    $updated = $config -replace '(?m)^  voice: de_DE-thorsten-medium(?:\.onnx)?(?=\r?$)', '  voice: models/piper/de_DE-thorsten-medium.onnx'
+    if ($updated -ne $config) {
+        Set-Content -LiteralPath 'config.yaml' -Value $updated -Encoding utf8 -NoNewline
+    }
 }
 
 if (-not (Test-Path '.venv/Scripts/python.exe')) {

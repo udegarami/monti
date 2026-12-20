@@ -73,7 +73,7 @@ llm:
 
 tts:
   provider: piper
-  voice: de_DE-thorsten-medium
+  voice: models/piper/de_DE-thorsten-medium.onnx
 
 
 rag:
